@@ -1,0 +1,6 @@
+{
+  "name": "Resplix Docs",
+  "description": "Unified documentation and developer portal for Resplix open-source infrastructure tools including Storefront, RadixIP, and Database Connectors (pg-stream).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
