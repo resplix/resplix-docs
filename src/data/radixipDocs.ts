@@ -213,20 +213,20 @@ RadixIP packs nodes into a contiguous linear memory arena (64-byte aligned to fi
   {
     id: 'radixip-bindings',
     slug: 'radixip/bindings',
-    title: 'RadixIP: Python and Node policy bindings',
+    title: 'RadixIP: Python, Node, and C policy bindings',
     category: 'radixip',
     categoryLabel: 'RadixIP',
-    summary: 'Embed the local RadixIP policy engine in Python and Node applications.',
+    summary: 'Embed the local RadixIP policy engine in Python, Node.js, C, and C++ applications.',
     readTime: '3 min read',
     githubRepo: 'https://github.com/Mwangi-Derrick/radixip',
     sections: [
       {
         id: 'install-bindings',
         title: 'Install the binding',
-        content: 'Install the Python 3.12 wheel from PyPI or the Node package from its GitHub release. Both packages include native builds for Linux and macOS on x86-64 and ARM64, and Windows on x86-64.',
+        content: 'Install the Python 3.12 wheel from PyPI, the Node package from npm, or the [C and C++ libraries from GitHub](https://github.com/Mwangi-Derrick/radixip/releases/tag/c-lib-v1.3.0). All three distributions support Linux and macOS on x86-64 and ARM64, and Windows on x86-64.',
         codeSnippets: [
           { language: 'bash', label: 'Python', code: 'python3.12 -m pip install radixip==1.3.0' },
-          { language: 'bash', label: 'Node.js', code: 'npm install https://github.com/Mwangi-Derrick/radixip/releases/download/node-addon-v1.1.0/radixip-1.1.0.tgz' },
+          { language: 'bash', label: 'Node.js', code: 'npm install radixip@1.1.0' },
         ],
       },
       {
@@ -237,6 +237,26 @@ RadixIP packs nodes into a contiguous linear memory arena (64-byte aligned to fi
           { language: 'yaml', label: 'radixip.yaml', code: 'radixip:\n  rate_limit:\n    enabled: true\n    algorithm: fixed_window_counter\n    capacity: 100\n    window_seconds: 60' },
           { language: 'python', label: 'Python', code: "from radixip import RadixPolicy\n\npolicy = RadixPolicy.from_yaml('radixip.yaml')\nresult = policy.check_ip('203.0.113.5')\nprint(result['decision'])" },
           { language: 'node', label: 'Node.js', code: "const { RadixPolicy } = require('radixip');\n\nconst policy = RadixPolicy.fromYaml('radixip.yaml');\nconst result = policy.checkIp('203.0.113.5');\nconsole.log(result.decision);" },
+        ],
+      },
+      {
+        id: 'c-policy',
+        title: 'Call the policy from C or C++',
+        content: 'Include radixip_policy.h and link against radixip_policy_ffi. Initialize the handle from the YAML policy and reuse it for checks. IPv4 uses family 4 and the first four bytes. IPv6 uses family 6 and all sixteen bytes. See the [C and C++ integration guide](https://github.com/Mwangi-Derrick/radixip/blob/main/lib/cpp/README.md) for build and linker commands.',
+        codeSnippets: [
+          { language: 'cabi', label: 'C', code: `#include "radixip_policy.h"
+
+int main(void) {
+    int error = 0;
+    RadixPolicyHandle *policy = radix_policy_new_from_yaml("radixip.yaml", &error);
+    if (!policy) return 1;
+
+    RadixIpValue ip = { .family = 4, .bytes = {203, 0, 113, 5} };
+    RadixPolicyResult result;
+    int status = radix_policy_check(policy, &ip, &result);
+    radix_policy_free(policy);
+    return status == 0 && result.decision == RADIX_POLICY_ALLOW ? 0 : 1;
+}` },
         ],
       },
       {
