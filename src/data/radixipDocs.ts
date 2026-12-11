@@ -210,4 +210,41 @@ RadixIP packs nodes into a contiguous linear memory arena (64-byte aligned to fi
     ],
     relatedPages: ['radixip-overview', 'radixip-quickstart'],
   },
+  {
+    id: 'radixip-bindings',
+    slug: 'radixip/bindings',
+    title: 'RadixIP: Python and Node policy bindings',
+    category: 'radixip',
+    categoryLabel: 'RadixIP',
+    summary: 'Embed the local RadixIP policy engine in Python and Node applications.',
+    readTime: '3 min read',
+    githubRepo: 'https://github.com/Mwangi-Derrick/radixip',
+    sections: [
+      {
+        id: 'install-bindings',
+        title: 'Install the binding',
+        content: 'Use the package for your runtime and install it on a platform with a published native binary.',
+        codeSnippets: [
+          { language: 'bash', label: 'Python', code: 'python -m pip install radixip' },
+          { language: 'bash', label: 'Node.js', code: 'npm install radixip' },
+        ],
+      },
+      {
+        id: 'configure-policy',
+        title: 'Configure a local rate limit',
+        content: 'Choose token bucket, leaky bucket, fixed window counter, sliding window log, or sliding window counter in the shared YAML. Reuse one policy instance per application process so requests share its local state.',
+        codeSnippets: [
+          { language: 'yaml', label: 'radixip.yaml', code: 'radixip:\n  rate_limit:\n    enabled: true\n    algorithm: fixed_window_counter\n    capacity: 100\n    window_seconds: 60' },
+          { language: 'python', label: 'Python', code: "from radixip import RadixPolicy\n\npolicy = RadixPolicy.from_yaml('radixip.yaml')\nresult = policy.check_ip('203.0.113.5')\nprint(result['decision'])" },
+          { language: 'node', label: 'Node.js', code: "const { RadixPolicy } = require('radixip');\n\nconst policy = RadixPolicy.fromYaml('radixip.yaml');\nconst result = policy.checkIp('203.0.113.5');\nconsole.log(result.decision);" },
+        ],
+      },
+      {
+        id: 'policy-requests',
+        title: 'Apply route rules',
+        content: 'When the policy includes per-route limits, use check_request in Python or checkRequest in Node and supply the client IP, HTTP method, and route path. Use the distributed gRPC sidecars when quotas must be shared between processes.',
+      },
+    ],
+    relatedPages: ['radixip-distributed', 'radixip-quickstart'],
+  },
 ];
