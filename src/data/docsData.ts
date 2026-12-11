@@ -37,7 +37,7 @@ Storefront resolves this with:
       {
         id: 'supported-providers',
         title: 'Multi-Provider Matrix',
-        content: `Storefront provides universal feature parity across major hyperscale cloud object stores and private enterprise storage clusters:`,
+        content: `Provider availability depends on the runtime, build features, and the operation. Use the native Go or Rust client for provider-specific access and check the capability APIs for the backend in use.`,
         codeSnippets: [
           {
             language: 'go',
@@ -110,6 +110,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     license: 'Apache-2.0',
     sections: [
       {
+        id: 'binding-quickstarts',
+        title: 'Call a path helper',
+        content: 'The bindings expose provider-independent path helpers. Rust and Go have native provider clients. Node.js and Python exports depend on the binding version. The C ABI also supports C++ and Zig through its shipped headers.',
+        codeSnippets: [
+          { language: 'rust', label: 'Rust', code: 'use storefront::storefront_core::category::normalize_category_name;\n\nfn main() {\n    println!("{}", normalize_category_name("USER-avatars").unwrap());\n}' },
+          { language: 'node', label: 'Node.js', code: "import { generatePathJs } from '@resplix/storefront-node';\n\nconsole.log(generatePathJs('user-123', 'uploads', 'report.pdf'));" },
+          { language: 'python', label: 'Python', code: "from storefront_py import generate_path\n\nprint(generate_path('user-123', 'uploads', 'report.pdf'))" },
+        ],
+      },
+      {
         id: 'dart',
         title: 'Dart binding',
         content: 'The Dart FFI binding lives in bindings/dart and is source-only. The supplied smoke test expects the Windows Storefront C ABI DLL under bindings/cabi/target/release. For other platforms, pass the path to the compiled shared library to the Dart client.',
@@ -134,7 +144,7 @@ go get github.com/resplix/storefront/go@v1.0.0`
             label: 'Rust (Cargo.toml)',
             code: `# Add to Cargo.toml
 [dependencies]
-storefront = { git = "https://github.com/resplix/storefront", tag = "v1.0.0", features = ["r2", "s3", "gcs"] }
+storefront = { git = "https://github.com/resplix/storefront", package = "storefront-rs" }
 tokio = { version = "1.0", features = ["full"] }`
           },
           {

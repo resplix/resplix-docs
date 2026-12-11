@@ -43,6 +43,11 @@ export const RECOVERY_PAGES: DocPage[] = [
     sections: [
       { id: 'backup', title: 'Capture a node-local backup', content: 'Run with access to nodetool and all data directories for one node. The Rust library also exposes partition planning, snapshot discovery, and archive creation.',
         codeSnippets: [{ language: 'bash', label: 'Terminal', code: 'cassandra-stream backup --keyspace app --table items --tag nightly --data-dir /var/lib/cassandra/data --output snapshot.tar\ncassandra-stream verify-snapshot --source snapshot.tar' }] },
+      {
+        id: 'relay', title: 'Stream a retained SSTable snapshot',
+        content: 'Relay mode builds the same TAR stream from the retained snapshot without storing a source TAR. Keep the tagged snapshot and both state directories until the destination archive is verified. On retry, reuse the same output and pass --existing-snapshot.',
+        codeSnippets: [{ language: 'bash', label: 'Relay mode', code: 'cassandra-stream backup --mode relay --existing-snapshot --keyspace app --table items --tag nightly --data-dir /var/lib/cassandra/data --output restored.tar --state-dir ./relay --destination-state-dir ./destination' }],
+      },
       { id: 'restore', title: 'Restore the archive', content: 'Create a matching table on a compatible Cassandra 5.0 instance. Stage SSTables in the matching keyspace and table subtrees and import them with nodetool. Compare the restored rows before using the target. Cluster-wide consistency is coordinated by the caller.' },
     ],
     relatedPages: ['backup-recovery'],
