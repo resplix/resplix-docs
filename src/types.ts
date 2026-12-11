@@ -1,6 +1,6 @@
-export type DocCategory = 'storefront' | 'radixip' | 'database-connectors' | 'overview' | 'deployment';
+export type DocCategory = 'storefront' | 'radixip' | 'database-connectors' | 'overview' | 'deployment' | 'reliability';
 
-export type SupportedLanguage = 'go' | 'rust' | 'node' | 'python' | 'zig' | 'cabi' | 'yaml' | 'bash' | 'sql';
+export type SupportedLanguage = 'go' | 'rust' | 'node' | 'python' | 'dart' | 'zig' | 'cabi' | 'yaml' | 'bash' | 'sql';
 
 export interface CodeSnippet {
   language: SupportedLanguage;

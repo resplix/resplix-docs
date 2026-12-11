@@ -1,12 +1,11 @@
-import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { DocPage } from '../types';
 import { CodeBlock } from './CodeBlock';
 import { StorefrontPlayground } from './InteractivePlaygrounds/StorefrontPlayground';
 import { RadixIPPlayground } from './InteractivePlaygrounds/RadixIPPlayground';
 import { PgStreamVisualizer } from './InteractivePlaygrounds/PgStreamVisualizer';
 import { BenchmarksExplorer } from './BenchmarksExplorer';
-import { Github, Clock, Shield, ArrowLeft, ArrowRight, ThumbsUp, ThumbsDown, Check, ExternalLink, Activity, Layers, Cpu, Database, CheckCircle2 } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { Github, Clock, ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 
 interface DocViewProps {
   page: DocPage;
@@ -15,24 +14,46 @@ interface DocViewProps {
 }
 
 export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
-  const [feedbackGiven, setFeedbackGiven] = useState<'yes' | 'no' | null>(null);
+  const categoryPages = allPages.filter((entry) => entry.category === page.category);
+  const currentIndex = categoryPages.findIndex((entry) => entry.id === page.id);
+  const prevPage = categoryPages[currentIndex - 1];
+  const nextPage = categoryPages[currentIndex + 1];
 
-  const currentIndex = allPages.findIndex((p) => p.id === page.id);
-  const prevPage = currentIndex > 0 ? allPages[currentIndex - 1] : null;
-  const nextPage = currentIndex < allPages.length - 1 ? allPages[currentIndex + 1] : null;
-
-  const handleFeedback = (val: 'yes' | 'no') => {
-    setFeedbackGiven(val);
-    if (val === 'yes') {
-      try {
-        confetti({
-          particleCount: 25,
-          spread: 50,
-          origin: { y: 0.9 },
-        });
-      } catch {}
-    }
-  };
+  if (page.id === 'overview') {
+    const groups = [
+      { title: 'Build and protect', ids: ['storefront-overview', 'radixip-overview'] },
+      { title: 'Database connectors', ids: ['pgstream-overview', 'mongo-stream', 'mysql-stream', 'cassandra-stream'] },
+      { title: 'Reliability and recovery', ids: ['sentinel-io', 'wal', 'backup-recovery', 'fault-harness'] },
+    ];
+    return (
+      <div className="max-w-5xl mx-auto px-5 sm:px-10 py-12 lg:py-16">
+        <div className="border-b border-border pb-9 mb-9">
+          <h1 className="text-4xl sm:text-5xl mb-4">{page.title}</h1>
+          <p className="max-w-2xl text-lg text-muted-foreground">{page.summary}</p>
+        </div>
+        {groups.map((group) => (
+          <section key={group.title} className="mb-10">
+            <h2 className="text-xl mb-4">{group.title}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {group.ids.map((id) => {
+                const product = allPages.find((entry) => entry.id === id);
+                return product && (
+                  <a key={id} href={`/docs/${id}`}
+                    className="group block rounded-lg border border-border bg-card p-5 hover:border-current focus-visible:outline-2 focus-visible:outline-offset-2">
+                    <div className="flex justify-between gap-3">
+                      <h3 className="text-lg">{product.title}</h3>
+                      <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{product.summary}</p>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl py-8 px-4 sm:px-8 mx-auto">
@@ -88,97 +109,15 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
         )}
       </div>
 
-      {/* Sleek 3-Card Metrics Hub on Overview */}
-      {page.id === 'overview' && (
-        <div className="space-y-8 mb-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-[#121824] border border-[#e5e7eb] dark:border-[#1f2937] p-6 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
-              <p className="text-xs text-[#6b7280] dark:text-[#9ca3af] font-medium mb-1 tracking-wider uppercase">RESPLIX-DOCS</p>
-              <h3 className="text-2xl font-semibold text-[#111827] dark:text-white tracking-tight font-manrope">94% Complete</h3>
-              <div className="w-full bg-[#f3f4f6] dark:bg-neutral-800 h-1.5 rounded-full mt-4">
-                <div className="bg-black dark:bg-white h-1.5 rounded-full w-[94%] transition-all duration-500"></div>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-[#121824] border border-[#e5e7eb] dark:border-[#1f2937] p-6 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
-              <p className="text-xs text-[#6b7280] dark:text-[#9ca3af] font-medium mb-1 tracking-wider uppercase">RADIXIP STYLING</p>
-              <h3 className="text-2xl font-semibold text-[#111827] dark:text-white tracking-tight font-manrope">Integrated</h3>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 flex items-center gap-1 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                @theme config active
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-[#121824] border border-[#e5e7eb] dark:border-[#1f2937] p-6 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
-              <p className="text-xs text-[#6b7280] dark:text-[#9ca3af] font-medium mb-1 tracking-wider uppercase">STOREFRONT</p>
-              <h3 className="text-2xl font-semibold text-[#111827] dark:text-white tracking-tight font-manrope">Production v1.0</h3>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-medium">6 Runtimes Active</p>
-            </div>
-          </div>
-
-          {/* Sleek Recent Activity Card */}
-          <section className="bg-white dark:bg-[#121824] border border-[#e5e7eb] dark:border-[#1f2937] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.01)] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#f3f4f6] dark:border-[#1f2937] flex justify-between items-center bg-[#fafafa] dark:bg-[#161e2e]/50">
-              <h2 className="font-manrope font-semibold text-[#111827] dark:text-white text-base tracking-tight">Recent Infrastructure Activity</h2>
-              <a href="https://github.com/resplix" target="_blank" rel="noreferrer" className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:underline">
-                View GitHub History
-              </a>
-            </div>
-            <div className="divide-y divide-[#f3f4f6] dark:divide-[#1f2937]">
-              <div className="px-6 py-3.5 flex items-center justify-between hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition-colors">
-                <div className="flex gap-3.5 items-center">
-                  <div className="w-9 h-9 bg-[#fef2f2] dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded flex items-center justify-center font-bold text-sm">
-                    S
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#111827] dark:text-white">storefront</p>
-                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">Updated Tailwind CSS base layer configuration & S3 Presigners</p>
-                  </div>
-                </div>
-                <span className="text-xs text-[#9ca3af] font-mono">2m ago</span>
-              </div>
-
-              <div className="px-6 py-3.5 flex items-center justify-between hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition-colors">
-                <div className="flex gap-3.5 items-center">
-                  <div className="w-9 h-9 bg-[#f0f9ff] dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded flex items-center justify-center font-bold text-sm">
-                    D
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#111827] dark:text-white">resplix-docs</p>
-                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">Integrated Sleek Interface layout theme and docs search</p>
-                  </div>
-                </div>
-                <span className="text-xs text-[#9ca3af] font-mono">14m ago</span>
-              </div>
-
-              <div className="px-6 py-3.5 flex items-center justify-between hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition-colors">
-                <div className="flex gap-3.5 items-center">
-                  <div className="w-9 h-9 bg-[#ecfdf5] dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded flex items-center justify-center font-bold text-sm">
-                    R
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#111827] dark:text-white">radixip</p>
-                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">Applied OKLCH colors to system tokens & zero-alloc microbenchmarks</p>
-                  </div>
-                </div>
-                <span className="text-xs text-[#9ca3af] font-mono">1h ago</span>
-              </div>
-
-              <div className="px-6 py-3.5 flex items-center justify-between hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition-colors">
-                <div className="flex gap-3.5 items-center">
-                  <div className="w-9 h-9 bg-gray-100 dark:bg-neutral-800 text-gray-600 dark:text-gray-300 rounded flex items-center justify-center font-bold text-sm">
-                    G
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#111827] dark:text-white">Global System</p>
-                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">Verified Manrope font family tracking and high contrast theme</p>
-                  </div>
-                </div>
-                <span className="text-xs text-[#9ca3af] font-mono">4h ago</span>
-              </div>
-            </div>
-          </section>
-        </div>
+      {page.sections.length > 1 && (
+        <details className="xl:hidden mb-8 rounded-md border border-border p-4">
+          <summary className="cursor-pointer text-sm font-semibold">On this page</summary>
+          <ul className="mt-3 space-y-2 text-sm">
+            {page.sections.map((section) => (
+              <li key={section.id}><a className="hover:underline" href={`#${section.id}`}>{section.title}</a></li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {/* Embed Interactive Playgrounds conditionally based on page */}
@@ -221,42 +160,6 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
             )}
           </section>
         ))}
-      </div>
-
-      {/* Feedback Widget */}
-      <div className="my-12 p-6 rounded-xl border border-[#e5e7eb] dark:border-[#1f2937] bg-[#fafafa] dark:bg-[#121824] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_1px_3px_rgba(0,0,0,0.01)]">
-        <div>
-          <h4 className="text-sm font-semibold text-[#111827] dark:text-white font-manrope">
-            Was this documentation helpful?
-          </h4>
-          <p className="text-xs text-[#6b7280] dark:text-[#9ca3af] mt-0.5">
-            Your feedback directly guides our engineering documentation updates.
-          </p>
-        </div>
-
-        {feedbackGiven ? (
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-            <Check className="w-4 h-4" />
-            <span>Thank you for your feedback!</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleFeedback('yes')}
-              className="px-3 py-1.5 rounded-md border border-[#e5e7eb] dark:border-[#1f2937] bg-white dark:bg-neutral-800 text-xs font-medium text-[#374151] dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 flex items-center gap-1.5 shadow-2xs"
-            >
-              <ThumbsUp className="w-3.5 h-3.5" />
-              <span>Yes</span>
-            </button>
-            <button
-              onClick={() => handleFeedback('no')}
-              className="px-3 py-1.5 rounded-md border border-[#e5e7eb] dark:border-[#1f2937] bg-white dark:bg-neutral-800 text-xs font-medium text-[#374151] dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 flex items-center gap-1.5 shadow-2xs"
-            >
-              <ThumbsDown className="w-3.5 h-3.5" />
-              <span>No</span>
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Bottom Pagination */}

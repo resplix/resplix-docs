@@ -69,7 +69,7 @@ function RootLayout() {
     // Check if path matches /docs/:id or /:id
     const cleaned = currentPath.replace(/^\/docs\//, '').replace(/^\//, '');
     const matched = DOC_PAGES.find(
-      (p) => p.id === cleaned || p.slug === currentPath || p.slug === `/${cleaned}` || p.id === `docs/${cleaned}`
+      (p) => p.id === cleaned || p.slug === cleaned || p.id === `docs/${cleaned}`
     );
     if (matched) {
       activePageId = matched.id;
@@ -78,7 +78,7 @@ function RootLayout() {
       if (cleaned === 'storefront') activePageId = 'storefront-overview';
       else if (cleaned === 'radixip') activePageId = 'radixip-overview';
       else if (cleaned === 'database-connectors' || cleaned === 'pg-stream') activePageId = 'pgstream-overview';
-      else if (cleaned === 'deployment') activePageId = 'deployment-overview';
+      else if (cleaned === 'deployment') activePageId = 'deployment-guide';
       else if (cleaned === 'benchmarks') activePageId = 'radixip-benchmarks';
       else {
         const partial = DOC_PAGES.find((p) => p.id.includes(cleaned) || p.slug.includes(cleaned));
@@ -106,7 +106,9 @@ function RootLayout() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-neutral-900">
-      {/* Top Navbar Header */}
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:p-3 focus:bg-background">
+        Skip to content
+      </a>
       <Header
         activeCategory={activeCategory}
         onSelectCategory={handleSelectCategory}
@@ -131,12 +133,12 @@ function RootLayout() {
         />
 
         {/* Center Content View via TanStack Router */}
-        <main className="flex-1 min-w-0">
+        <main id="main-content" className="flex-1 min-w-0">
           <Outlet />
         </main>
 
         {/* Right Table of Contents */}
-        <TableOfContents page={activePage} />
+        {activePage.id !== 'overview' && <TableOfContents page={activePage} />}
       </div>
 
       {/* Global Search Modal */}

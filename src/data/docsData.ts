@@ -1,69 +1,13 @@
 import { DocPage } from '../types';
+import { RECOVERY_PAGES } from './recoveryDocs';
 
 export const DOC_PAGES: DocPage[] = [
-  // ==================== OVERVIEW ====================
   {
-    id: 'overview',
-    title: 'Resplix Open Infrastructure Suite',
-    slug: 'overview',
-    category: 'overview',
-    categoryLabel: 'Welcome',
-    summary: 'High-performance, zero-allocation infrastructure tools powering cloud-scale reliability, access control, and storage.',
-    readTime: '4 min read',
-    badge: 'v1.0.0 Ready',
-    badgeVariant: 'success',
-    githubRepo: 'https://github.com/resplix',
-    license: 'Apache-2.0 / MIT',
-    sections: [
-      {
-        id: 'the-vision',
-        title: 'The Resplix Vision',
-        content: `Resplix builds an interconnected ecosystem of open-source data reliability, access control, and storage abstractions designed for modern engineering teams handling petabyte-scale workloads.
-
-Inspired by the open-core architectures of HashiCorp, Cloudflare, and Redis, each tool in the Resplix suite operates as an independent, best-in-class utility with zero runtime overhead, polyglot bindings, and deterministic guarantees.`,
-      },
-      {
-        id: 'the-suite',
-        title: 'The Core Infrastructure Suite',
-        content: `Our toolchain is structured across modular layers that bridge networking, polyglot object storage, and distributed streaming backups:`,
-        subsections: [
-          {
-            id: 'layer-storefront',
-            title: '1. Storefront (Storage Abstraction)',
-            content: 'A unified polyglot storage layer across AWS S3, Cloudflare R2, GCS, Azure Blob, and MinIO with deterministic UUIDv4 path schemas, client-side presigned URLs, and zero-downtime tier routing.',
-          },
-          {
-            id: 'layer-radixip',
-            title: '2. RadixIP (Networking & Protection)',
-            content: 'A zero-allocation IP lookup and rate limiting engine executing sub-72 nanosecond lookups over millions of CIDRs with sliding window DDoS mitigation and geo-routing.',
-          },
-          {
-            id: 'layer-pgstream',
-            title: '3. pg-stream (Database Connectors)',
-            content: 'Distributed streaming database backups leveraging physical CTID range scanning and WAL streaming for checkpoint-based, petabyte-scale snapshots directly to Parquet on S3.',
-          }
-        ]
-      },
-      {
-        id: 'subdomain-strategy',
-        title: 'Unified Monorepo & Subdomain Architecture',
-        content: `All Resplix tools are documented under a single unified portal at **docs.resplix.com**. This enables developers to explore polyglot examples, interactive simulators, and release benchmarks from a single cohesive source of truth.`,
-        codeSnippets: [
-          {
-            language: 'bash',
-            label: 'Architecture Topology',
-            code: `docs.resplix.com/
-├── /storefront         # Polyglot Object Storage Layer (Go, Rust, Node, Python, C++, Zig)
-├── /radixip            # Zero-allocation CIDR Lookup & Rate Limiter Engine
-├── /database-connectors# pg-stream, mongodb-stream, mysql-stream
-└── /deployment         # Cloudflare Pages, Kubernetes & Subdomain Setup`
-          }
-        ]
-      }
-    ],
-    relatedPages: ['storefront-overview', 'radixip-overview', 'pgstream-overview']
+    id: 'overview', title: 'Resplix developer documentation', slug: 'overview',
+    category: 'overview', categoryLabel: 'Documentation',
+    summary: 'Build, operate, and recover data infrastructure with Resplix open-source tools.',
+    readTime: '', sections: [],
   },
-
   // ==================== STOREFRONT ====================
   {
     id: 'storefront-overview',
@@ -165,6 +109,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     githubRepo: 'https://github.com/resplix/storefront',
     license: 'Apache-2.0',
     sections: [
+      {
+        id: 'dart',
+        title: 'Dart binding',
+        content: 'The Dart FFI binding lives in bindings/dart and is source-only. The supplied smoke test expects the Windows Storefront C ABI DLL under bindings/cabi/target/release. For other platforms, pass the path to the compiled shared library to the Dart client.',
+        codeSnippets: [{
+          language: 'bash', label: 'Windows source checkout',
+          code: 'cargo build --release --manifest-path bindings/cabi/Cargo.toml\ncd bindings/dart\ndart pub get\ndart run example/smoke_test.dart'
+        }]
+      },
       {
         id: 'package-managers',
         title: 'Installing the Client Library',
@@ -479,7 +432,7 @@ err := lifecycle.Transition(ctx, &storage.TransitionRequest{
     slug: 'radixip',
     category: 'radixip',
     categoryLabel: 'RadixIP',
-    summary: 'Sub-72 nanosecond CIDR prefix matching and distributed rate limiting with zero heap allocations per query.',
+    summary: 'IP prefix matching, policy enforcement, and rate limiting for applications and gRPC sidecars.',
     readTime: '5 min read',
     badge: 'MIT Licensed',
     badgeVariant: 'purple',
@@ -514,7 +467,7 @@ BenchmarkStandard_HashMap-32         1204910       834.1 ns/op      312 B/op    
         ]
       }
     ],
-    relatedPages: ['radixip-quickstart', 'radixip-architecture', 'radixip-benchmarks', 'radixip-api']
+    relatedPages: ['radixip-quickstart', 'radixip-architecture', 'radixip-benchmarks']
   },
 
   {
@@ -667,91 +620,23 @@ RadixIP packs nodes into a contiguous linear memory arena (64-byte aligned to fi
 
   // ==================== DATABASE CONNECTORS (PG-STREAM) ====================
   {
-    id: 'pgstream-overview',
-    title: 'pg-stream & Database Connectors',
-    slug: 'database-connectors',
-    category: 'database-connectors',
-    categoryLabel: 'Database Connectors',
-    summary: 'Distributed, checkpoint-based database streaming backups at petabyte scale using physical CTID scanning and WAL replication.',
-    readTime: '6 min read',
-    badge: 'High Scale',
-    badgeVariant: 'purple',
-    githubRepo: 'https://github.com/resplix/pg-stream',
-    license: 'Apache-2.0',
+    id: 'radixip-distributed', slug: 'radixip/distributed', title: 'RadixIP: Shared Redis quotas',
+    category: 'radixip', categoryLabel: 'RadixIP',
+    summary: 'Coordinate Go and Rust gRPC quota decisions through a Redis primary.',
+    readTime: '4 min read', githubRepo: 'https://github.com/Mwangi-Derrick/radixip',
     sections: [
       {
-        id: 'the-problem-with-pgdump',
-        title: 'The Problem with Traditional pg_dump',
-        content: `At multi-terabyte and petabyte scales, legacy tools like \`pg_dump\` fail catastrophically:
-- **Single-machine bottleneck**: A single machine CPU and network interface throttles the entire backup stream.
-- **Catastrophic failure reset**: If a 10TB dump fails at 99%, it must restart from 0% with zero checkpointing.
-- **Write locks & table bloat**: Long-running transactions prevent VACUUM from clearing dead tuples, bloating Postgres tables.
-- **Downtime & IO exhaustion**: Saturates primary disk IOPS for hours or days.`,
+        id: 'configure', title: 'Configure the sidecar',
+        content: 'For a build with the shared quota backend, set the quota Redis URL and a common deployment namespace. The application supplies rules in the usual RadixIP policy YAML. The Redis quota endpoint is independent of XDP blocklist synchronization.',
+        codeSnippets: [{ language: 'bash', label: 'Environment', code: 'export RADIXIP_RATE_LIMIT_REDIS_URL=redis://redis.internal:6379/0\nexport RADIXIP_RATE_LIMIT_NAMESPACE=payments\nexport RADIXIP_RATE_LIMIT_MODE=atomic' }],
       },
-      {
-        id: 'how-pgstream-works',
-        title: 'How pg-stream Solves Petabyte-Scale Backups',
-        content: `\`pg-stream\` distributes the backup workload across an elastic fleet of worker nodes:
-1. **Physical CTID Block Partitioning**: The table is split into discrete block ranges (\`(0,1)\` through \`(50000, 0)\`). Each worker streams its assigned range concurrently without holding table-level locks.
-2. **Checkpoint Resumption**: Every chunk uploaded to S3 emits a cryptographic checkpoint manifest. If a worker terminates, it resumes from its exact last CTID block.
-3. **WAL Log Streaming**: Continuous Write-Ahead Log streaming captures live mutations in parallel, providing point-in-time recovery (PITR).
-4. **Columnar Parquet & Compressed Arrow Format**: Directly writes compressed columnar Parquet to S3/GCS, ready for instant Athena/DuckDB queries.`,
-        codeSnippets: [
-          {
-            language: 'yaml',
-            label: 'pg-stream config.yaml',
-            code: `database:
-  host: "postgres-cluster.internal"
-  port: 5432
-  user: "resplix_backup"
-  password: "\${PG_BACKUP_PASSWORD}"
-  database: "production_db"
-  ssl_mode: "verify-full"
-
-storage:
-  provider: "s3"
-  bucket: "resplix-backups-prod"
-  region: "us-west-2"
-  prefix: "postgres/production_db"
-
-streaming:
-  distributed_workers: 16
-  ctid_chunk_pages: 5000
-  checkpoint_interval: "30s"
-  compression: "zstd"
-  output_format: "parquet"
-
-wal:
-  stream_enabled: true
-  archive_slot: "resplix_wal_stream"`
-          },
-          {
-            language: 'bash',
-            label: 'Run pg-stream CLI',
-            code: `# Execute distributed backup
-pg-stream backup --config /etc/resplix/config.yaml --workers 16
-
-# Verify backup manifest integrity
-pg-stream verify s3://resplix-backups-prod/postgres/production_db/2026-08-26/manifest.json
-
-# Resume interrupted backup from checkpoint
-pg-stream resume --manifest s3://resplix-backups-prod/postgres/production_db/2026-08-26/manifest.json`
-          }
-        ]
-      },
-      {
-        id: 'connector-roadmap',
-        title: 'Database Connector Ecosystem Roadmap',
-        content: `The Resplix connector suite extends the same distributed streaming architecture to all primary data stores:
-- **pg-stream**: PostgreSQL (Available v1.0)
-- **mongodb-stream**: MongoDB Oplog & Chunk Split Streaming (Q3 2026)
-- **mysql-stream**: MySQL Binlog & InnoDB Primary Key Range Streaming (Q3 2026)
-- **sqlserver-stream**: Microsoft SQL Server Enterprise CDC (Q4 2026)
-- **redis-stream**: Redis RDB/AOF distributed snapshotter (Q4 2026)`,
-      }
+      { id: 'modes', title: 'Choose an admission mode', content: 'Atomic mode charges quota through Redis for each decision and can charge both IP and subnet. Reserved mode uses expiring allowances for token bucket and fixed window with one bucket key. Keep each deployment on one mode and use the same rules on every instance.' },
+      { id: 'failover', title: 'Redis Sentinel', content: 'Set RADIXIP_RATE_LIMIT_SENTINELS to comma-separated seed addresses and RADIXIP_RATE_LIMIT_SENTINEL_MASTER to the monitored service name. Use a Redis operator primary service as a direct endpoint on Kubernetes. Rehearse quota behaviour during promotion because asynchronous replication can lose counter writes.' },
     ],
-    relatedPages: ['overview', 'storefront-overview', 'radixip-overview']
+    relatedPages: ['radixip-overview', 'radixip-quickstart'],
   },
+
+  ...RECOVERY_PAGES,
 
   // ==================== DEPLOYMENT ====================
   {
