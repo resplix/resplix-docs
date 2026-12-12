@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 export type DocCategory = 'storefront' | 'radixip' | 'database-connectors' | 'overview' | 'deployment' | 'reliability';
 
@@ -6,6 +6,7 @@ export interface CodeSnippet {
   language: string;
   label: string;
   code: string;
+  highlightedCode?: ReactNode;
 }
 
 export interface DocHeading {

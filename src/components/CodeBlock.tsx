@@ -87,7 +87,9 @@ export function CodeBlock({ snippets }: CodeBlockProps) {
       {/* Code Area */}
       <div className="p-4 overflow-x-auto font-mono text-[13px] leading-relaxed text-[#e6edf3]">
         <pre className="m-0 p-0 font-mono">
-          <code>{currentSnippet.code}</code>
+          <code className={`language-${currentSnippet.language}`}>
+            {currentSnippet.highlightedCode ?? currentSnippet.code}
+          </code>
         </pre>
       </div>
     </div>

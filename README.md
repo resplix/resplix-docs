@@ -8,6 +8,8 @@ Add an MDX file under `src/content`. Start with JSON metadata between two frontm
 
 Use normal Markdown for tables, links, and code fences. For a runnable example under `examples/`, add an empty fence and set its source path relative to that directory.
 
+Set the fence language to enable syntax highlighting, for example `.env`, `yaml`, `go`, `rust`, or `bash`. Use `text` for plain output.
+
 ````md
 ```go {"source":"radixip/engine.go","label":"engine.go"}
 ```

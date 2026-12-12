@@ -37,6 +37,13 @@ Atomic mode charges quota through Redis for each decision and can charge both IP
 
 Set RADIXIP_RATE_LIMIT_SENTINELS to comma-separated seed addresses and RADIXIP_RATE_LIMIT_SENTINEL_MASTER to the monitored service name. Use a Redis operator primary service as a direct endpoint on Kubernetes. Rehearse quota behaviour during promotion because asynchronous replication can lose counter writes.
 
+If your launcher supports an environment file, give it the Sentinel settings in this form.
+
+```.env {"label":".env"}
+RADIXIP_RATE_LIMIT_SENTINELS=sentinel-a:26379,sentinel-b:26379,sentinel-c:26379
+RADIXIP_RATE_LIMIT_SENTINEL_MASTER=quota
+```
+
 ## Exercise Redis quota decisions
 
 With disposable Redis running, set `DOCS_TEST_REDIS` to its Redis URL. This example admits two requests and checks that the third is rejected for the same key.

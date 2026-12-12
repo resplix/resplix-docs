@@ -22,8 +22,21 @@ test('copy returns the saved quickstart file byte for byte', async ({ page, cont
   const source = await import('node:fs/promises').then(({ readFile }) =>
     readFile(new URL('../examples/radixip/engine.go', import.meta.url), 'utf8'),
   );
+  await expect(page.locator('pre code.language-go span[style*="color"]').first()).toBeVisible();
   await page.getByRole('button', { name: 'Copy', exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source);
+});
+
+test('shell, environment, YAML and Rust fences have colored tokens', async ({ page }) => {
+  await page.goto('/docs/radixip-distributed');
+  await expect(page.locator('pre code.language-bash span[style*="color"]').first()).toBeVisible();
+  await expect(page.locator('pre code[class="language-.env"] span[style*="color"]').first()).toBeVisible();
+
+  await page.goto('/docs/radixip-policy');
+  await expect(page.locator('pre code.language-yaml span[style*="color"]').first()).toBeVisible();
+
+  await page.goto('/docs/radixip-rust-engine');
+  await expect(page.locator('pre code.language-rust span[style*="color"]').first()).toBeVisible();
 });
 
 test.describe('mobile', () => {
