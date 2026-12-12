@@ -1,14 +1,17 @@
 name: Verify docs
+
 on:
   pull_request:
   push:
     branches: [main]
+
 permissions:
   contents: read
+
 jobs:
-  verify:
+  site:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,7 +20,102 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run typecheck
       - run: npm run check:docs
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  source-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Mwangi-Derrick/radixip
+          ref: f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f
+          path: sdk/radixip
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: resplix/storefront
+          ref: 06cab0ef944c19c7407d74ebb04fa9e6d77380a2
+          path: sdk/storefront
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdk/radixip/lib/go/engine/go.mod
+          cache: false
+      - name: Set up a disposable S3 endpoint
+        run: |
+          docker run --detach --name docs-minio --publish 127.0.0.1:9000:9000 \
+            --env MINIO_ROOT_USER=docs-test --env MINIO_ROOT_PASSWORD=docs-test-password \
+            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:9000/minio/health/ready
+          docker run --rm --network host --env MC_HOST_docs=http://docs-test:docs-test-password@127.0.0.1:9000 \
+            minio/mc:RELEASE.2025-04-16T18-13-26Z mb docs/hot docs/archive
+      - name: Compile Go examples and exercise disposable services
+        run: bash scripts/check-go-examples.sh sdk/radixip sdk/storefront
+        env:
+          DOCS_TEST_REDIS: redis://127.0.0.1:6379/0
+          DOCS_TEST_S3: http://127.0.0.1:9000
+          AWS_ACCESS_KEY_ID: docs-test
+          AWS_SECRET_ACCESS_KEY: docs-test-password
+      - name: Lint and render both sidecars
+        run: |
+          chart=sdk/radixip/deploy/helm/radixip
+          for flavor in go rust; do
+            helm lint "$chart" -f examples/radixip/kubernetes/values.yaml --set sidecar.flavor="$flavor"
+            helm template radixip "$chart" -f examples/radixip/kubernetes/values.yaml --set sidecar.flavor="$flavor" >/tmp/radixip-"$flavor".yaml
+          done
+      - name: Check native examples
+        run: |
+          cc -fsyntax-only -I sdk/radixip/lib/rust/ffi examples/radixip/policy.c
+          c++ -x c++ -fsyntax-only -I sdk/radixip/lib/rust/ffi examples/radixip/policy.c
+          node --check examples/radixip/policy.cjs
+          python3 -c 'from pathlib import Path; import ast; ast.parse(Path("examples/radixip/policy.py").read_text())'
+
+  rust-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Mwangi-Derrick/radixip
+          ref: f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f
+          path: sdk/radixip
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: resplix/storefront
+          ref: 06cab0ef944c19c7407d74ebb04fa9e6d77380a2
+          path: sdk/storefront
+          persist-credentials: false
+      - run: bash scripts/check-rust-examples.sh sdk/radixip sdk/storefront
+
+  native-http-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/check-native-examples.sh
