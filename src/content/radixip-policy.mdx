@@ -33,6 +33,7 @@ Native bindings expose a decision and retry seconds. Handle `allow`, `block`, `l
 | `rate_limit.bucket_mode` | `mode` can be `ip`, `subnet`, or, where supported, `both`. Set `depth_v4` and `depth_v6` for subnet grouping. Defaults are 24 and 48. |
 | `auto_ban` | `enabled`, `threshold_violations`, `window_seconds`, `ban_duration_seconds`. |
 | `metrics` | `enabled` and `prometheus_path`. Confirm the server exposes an exporter before relying on this path. |
+| `xdp` | Mirrors a Redis source-IP blocklist into Linux kernel maps when a gRPC sidecar starts. See [XDP configuration](#xdp-configuration). |
 
 ### Forwarded addresses
 
@@ -53,6 +54,28 @@ Watchers load new settings when the file changes. A limiter rebuild can reset in
 | Sliding counter | `algorithm: sliding_window_counter`, `capacity: 1000`, `window_seconds: 60` | Halfway through a window, 800 requests in the previous window contribute about 400 toward the quota. The estimate can differ from an exact log. | Atomic |
 
 The rate limit is per bucket key. A single NAT can cause several clients to share one budget. Reserved mode provides expiring local allowances for a single bucket key. Keep mode and rules consistent across replicas. See the [rate limiter source guide](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/rate-limiting.md).
+
+## XDP configuration
+
+Both the Go and Rust gRPC sidecars read `radixip.xdp` from the file selected by `RADIXIP_CONFIG`. Mount the file at `/etc/radixip/radixip.yaml`, merge this section into the rest of your policy, and roll the sidecar when XDP settings change. XDP drops packets based on the source IP visible at the interface. The gRPC middleware continues to enforce request and rate-limit policy in userspace.
+
+```yaml {"source": "radixip/xdp.yaml", "label": "radixip.yaml"}
+```
+
+| Field | Behavior |
+| --- | --- |
+| `enabled` | Defaults to false in both sidecar loaders. Set to true after preparing the workload and interface. |
+| `interface` and `mode` | Use the ingress interface in the sidecar's network namespace. `skb` selects generic XDP. At this checkout both `drv` and `auto` try native mode and fall back to generic mode on attach failure. |
+| `pin_dir` | Go pins or reuses the IPv4 and IPv6 blocklist maps here. Give each sidecar on a node its own directory to keep feeds and stale state separate. The Rust sidecar accepts the field in YAML, and its current loader creates fresh maps without pinning them. |
+| `fail_closed` | A seed failure can block **XDP attachment** while the gRPC server continues in userspace. With false, attachment can proceed with the available map state. An empty Redis set or rejected individual entries can still count as a successful snapshot read. In Go, a failed initial subscription also counts as a seed failure. |
+| `min_v4_prefix` and `min_v6_prefix` | Reject block entries shorter than these lengths. |
+| `never_block` | Rejects incoming block prefixes that overlap the listed CIDRs. Include the real sources for probes, administration, or critical dependencies as seen at the attach point. When reusing Go pins, review previously loaded entries when changing these guards. |
+| `redis.url` | XDP Redis endpoint. Both flavors give `RADIXIP_XDP_REDIS_URL` precedence. Go then checks `RADIXIP_REDIS_URL` and `REDIS_URL`. Rust checks `REDIS_URL` before the YAML setting. Set the XDP-specific variable when quota and blocklist services differ. |
+| `redis.channel` and `redis.snapshot_key` | Use a Pub/Sub channel for updates and a Redis set of IPs or CIDRs for the startup snapshot. |
+
+The sidecar reads the snapshot before attachment and consumes updates from the feed. Have one policy publisher maintain the Redis set and publish `add CIDR` and `del CIDR` events to the configured channel. An RPC that inserts into the gRPC engine does not populate this feed. When a subscription stops, previously loaded entries may continue to apply. Verify that live updates reach the canary before expanding rollout.
+
+Use the [gRPC sidecar deployment guide](/docs/radixip-kubernetes#deploy-xdp-with-a-grpc-sidecar) for Helm values, Kubernetes permissions, and rollout checks.
 
 ## Complete policy file
 

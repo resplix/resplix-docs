@@ -34,7 +34,7 @@ helm template radixip ./deploy/helm/radixip -f values.yaml --set sidecar.flavor=
 helm upgrade --install radixip ./deploy/helm/radixip -f values.yaml
 ```
 
-The sample workload renders a sidecar named `radixip-rate-limiter`. For an existing workload, attach that container and mount the policy ConfigMap at `/etc/radixip`. Set the mounted YAML through `sidecar.config.configMap.data` in the sample and supply the actual policy path in sidecar settings. Mount the directory if you need ConfigMap updates followed by reloads. A `subPath` mount won't receive ConfigMap updates.
+The sample workload renders a sidecar named `radixip-rate-limiter`. For an existing workload, attach that container and mount the policy ConfigMap at `/etc/radixip`. Set the mounted YAML through `sidecar.config.data` in the sample and supply the actual policy path in sidecar settings. Mount the directory if you need ConfigMap updates followed by reloads. A `subPath` mount won't receive ConfigMap updates.
 
 ## CRD policy
 
@@ -49,7 +49,43 @@ The `radixip.io/v1alpha1` `RateLimiterPolicy` API targets workloads and has its 
 
 ## XDP prerequisites
 
-Use a Linux kernel and interface with the chosen attach mode, a mounted BPF filesystem for pinned objects, and enough Linux capabilities to load and attach the program. Verify the Go sidecar build includes the expected XDP support, and check interface names and the chart's security and host-volume settings on a disposable node. Use the [XDP integration guide](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/guides/ebpf-xdp-integration.md) for attach and fallback behavior. Keep XDP off for ordinary unprivileged installs.
+Both Go and Rust sidecar builds from the documented checkout embed the XDP loader. Use Linux nodes and verify the interface from the Pod's network namespace. Start with generic `skb` mode on one canary. Confirm that the source IP visible on the interface is the one your blocklist uses. A proxy, service mesh, or source NAT can make the observed source a shared infrastructure address.
+
+Grant the XDP container the Linux capabilities and runtime policy it needs for BPF loading and interface attachment. The Go pin directory needs a writable BPF filesystem on the node. Use a dedicated pin directory for the canary and avoid sharing maps across replicas. Coordinate with your CNI or node operator if an XDP program already owns the interface. The Kubernetes Baseline and Restricted Pod Security Standards disallow the host path and capabilities used in the example. Use the cluster's approved policy for this workload. [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) · [Container security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
+
+## Deploy XDP with a gRPC sidecar
+
+For a workload that mounts its own ConfigMap, merge the [`radixip.xdp` example](/docs/radixip-policy#xdp-configuration) into the mounted `radixip.yaml`. Set `RADIXIP_CONFIG=/etc/radixip/radixip.yaml` in the sidecar environment. Mount the configuration read-only.
+
+For Helm, use the following values to render the canary policy. Use `--set sidecar.flavor=rust` to render the Rust variant. When you supply a full file via `sidecar.config.data`, the chart uses that file in place of its generated YAML, so include the XDP section there. If Redis requires credentials or the XDP endpoint differs from the chart's `REDIS_URL`, set `RADIXIP_XDP_REDIS_URL` on the container from a Secret.
+
+```yaml {"source": "radixip/kubernetes/xdp-values.yaml", "label": "xdp-values.yaml"}
+```
+
+```bash
+helm lint ./deploy/helm/radixip -f xdp-values.yaml
+helm template radixip ./deploy/helm/radixip -f xdp-values.yaml > radixip-canary.yaml
+```
+
+The chart renders the XDP policy but supplies only the config volume to the sidecar. Apply the workload changes below to the rendered Deployment using your Helm post-renderer or deployment overlays. For an existing Deployment, the YAML can also be used as a strategic merge patch. Match the container name to the workload. Pre-create the dedicated `hostPath` directory on bpffs and label the eligible node before scheduling this single-replica canary. The patch uses `Recreate` so old and new Pods don't open the same Go pin directory during an upgrade. Expect a brief interruption during replacement. The shown capabilities are a starting point for modern kernels. Confirm that the container runtime and seccomp profile permit the required operations.
+
+```yaml {"source": "radixip/kubernetes/xdp-go-patch.yaml", "label": "xdp-go-patch.yaml"}
+```
+
+Render the patch against the canary Deployment before applying it. Use a file containing just the Deployment for this check.
+
+```bash
+kubectl patch --local -f deployment.yaml --type=strategic \
+  --patch-file=xdp-go-patch.yaml -o yaml > deployment-xdp.yaml
+```
+
+For the Rust variant, use the same XDP configuration and container capabilities. The current Rust loader uses fresh kernel maps, so omit the `radixip-xdp-maps` mount and volume. Apply additional workload permissions only to the sidecar.
+
+### Verify and roll back
+
+Before rollout, populate the configured Redis snapshot from the same publisher that sends live add and delete events. Verify the mounted configuration and Redis connectivity. For Go, check the sidecar logs for the attachment mode and seed count. For either flavor, ask the node operator to run `bpftool net show` from the sidecar's network namespace, then verify a controlled test prefix and an unaffected allowed client. A healthy gRPC endpoint alone cannot establish that XDP attached or that the map is current.
+
+To roll back, set `radixip.xdp.enabled: false` in the mounted YAML or `sidecar.xdp.enabled: false` in the Helm values and roll the canary. Verify the attachment is gone before reusing its interface or Go pin directory. The Go pins can survive a normal shutdown. The Rust loader detaches on graceful shutdown. If a Rust process was killed abruptly, have the node operator verify and remove any stale attachment owned by that workload. See the [loader architecture guide](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/guides/ebpf-xdp-integration.md).
 
 ## Health and troubleshooting
 

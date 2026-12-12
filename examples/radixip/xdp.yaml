@@ -1,0 +1,16 @@
+radixip:
+  xdp:
+    enabled: true
+    interface: eth0                  # Ingress interface inside the sidecar's network namespace.
+    mode: skb                        # Generic XDP for an initial Pod-network rollout.
+    pin_dir: /sys/fs/bpf/radixip/v1   # Go map pins on a writable bpffs mount.
+    fail_closed: false              # A snapshot read failure can leave XDP unseeded.
+    min_v4_prefix: 8                  # Reject IPv4 entries broader than /8.
+    min_v6_prefix: 16                 # Reject IPv6 entries broader than /16.
+    never_block:
+      - 192.0.2.10/32                 # Example probe or admin source. Replace for your network.
+      - 2001:db8::10/128
+    redis:
+      url: redis://redis-primary.default.svc.cluster.local:6379/0
+      channel: security:blocklist      # Pub/Sub events.
+      snapshot_key: security:blocklist:set  # Redis SET read at startup.

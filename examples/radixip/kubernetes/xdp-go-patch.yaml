@@ -1,0 +1,25 @@
+# Strategic merge patch for a single-replica canary Deployment.
+spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  template:
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+        radixip.io/xdp-canary: "true"  # Label only nodes with the dedicated bpffs directory.
+      containers:
+        - name: radixip-rate-limiter
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [BPF, NET_ADMIN]
+          volumeMounts:
+            - name: radixip-xdp-maps
+              mountPath: /sys/fs/bpf/radixip
+      volumes:
+        - name: radixip-xdp-maps
+          hostPath:
+            path: /sys/fs/bpf/radixip/canary
+            type: Directory
