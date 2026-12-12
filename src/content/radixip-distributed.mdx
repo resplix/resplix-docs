@@ -1,0 +1,45 @@
+---
+{
+  "id": "radixip-distributed",
+  "slug": "radixip/distributed",
+  "title": "RadixIP: Shared Redis quotas",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Coordinate Go and Rust gRPC quota decisions through a Redis primary.",
+  "readTime": "4 min read",
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-overview",
+    "radixip-quickstart"
+  ],
+  "order": 100,
+  "aliases": [
+    "/radixip/distributed"
+  ]
+}
+---
+
+## Configure the sidecar [#configure]
+
+For a build with the shared quota backend, set the quota Redis URL and a common deployment namespace. The application supplies rules in the usual RadixIP policy YAML. The Redis quota endpoint is independent of XDP blocklist synchronization.
+
+```bash {"label":"Environment"}
+export RADIXIP_RATE_LIMIT_REDIS_URL=redis://redis.internal:6379/0
+export RADIXIP_RATE_LIMIT_NAMESPACE=payments
+export RADIXIP_RATE_LIMIT_MODE=atomic
+```
+
+## Choose an admission mode [#modes]
+
+Atomic mode charges quota through Redis for each decision and can charge both IP and subnet. Reserved mode uses expiring allowances for token bucket and fixed window with one bucket key. Keep each deployment on one mode and use the same rules on every instance.
+
+## Redis Sentinel [#failover]
+
+Set RADIXIP_RATE_LIMIT_SENTINELS to comma-separated seed addresses and RADIXIP_RATE_LIMIT_SENTINEL_MASTER to the monitored service name. Use a Redis operator primary service as a direct endpoint on Kubernetes. Rehearse quota behaviour during promotion because asynchronous replication can lose counter writes.
+
+## Exercise Redis quota decisions
+
+With disposable Redis running, set `DOCS_TEST_REDIS` to its Redis URL. This example admits two requests and checks that the third is rejected for the same key.
+
+```go {"label":"redis.go","source":"radixip/redis.go"}
+```

@@ -1,11 +1,14 @@
+import mdx from '@mdx-js/rollup';
+import { docsContent } from './scripts/docs-content.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const content = docsContent();
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [{ ...mdx({ remarkPlugins: content.remarkPlugins }), enforce: 'pre' }, content.plugin, react({ include: /\.[jt]sx?$|\.mdx$/ }), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

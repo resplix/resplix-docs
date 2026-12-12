@@ -6,9 +6,7 @@ import type { DocCategory, DocPage } from '../types';
 interface SidebarProps {
   pages: DocPage[];
   activePageId: string;
-  onSelectPage: (id: string) => void;
   activeCategory: DocCategory;
-  onSelectCategory: (category: DocCategory) => void;
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (open: boolean) => void;
 }
@@ -50,7 +48,7 @@ export function Sidebar({ pages, activePageId, activeCategory, isMobileMenuOpen,
             <ul className="ml-4 border-l border-border pl-2">
               {entries.map((page) => (
                 <li key={page.id}>
-                  <Link to="/docs/$pageId" params={{ pageId: page.id }} onClick={() => setIsMobileMenuOpen(false)}
+                  <Link to="/$" params={{ _splat: page.path.slice(1) }} onClick={() => setIsMobileMenuOpen(false)}
                     aria-current={page.id === activePageId ? 'page' : undefined}
                     className={`block rounded-md px-2 py-2 text-sm ${page.id === activePageId ? 'bg-accent font-semibold' : 'text-muted-foreground hover:bg-accent'}`}>
                     {page.title.split(':').at(-1)?.trim()}

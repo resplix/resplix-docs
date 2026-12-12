@@ -1,0 +1,33 @@
+---
+{
+  "id": "mongo-stream",
+  "slug": "mongo-stream",
+  "title": "MongoDB",
+  "category": "database-connectors",
+  "categoryLabel": "Database connectors",
+  "summary": "Transfer physical archives and migrate MongoDB collections with durable checkpoints.",
+  "readTime": "3 min read",
+  "githubRepo": "https://github.com/resplix/mongo-stream",
+  "relatedPages": [
+    "backup-recovery"
+  ],
+  "order": 130,
+  "aliases": [
+    "/mongo-stream"
+  ]
+}
+---
+
+## Build and run [#quickstart]
+
+The source build includes the Rust library and the CLI. Use the repository fixtures for a disposable migration.
+
+```bash {"label":"Terminal"}
+cargo build --locked --release
+make e2e
+make durability-e2e
+```
+
+## Checkpoints [#recovery]
+
+Use plan, migrate, resume, and verify for collection migration. Use stream for live change streams on a replica set. Use backup-transfer for an immutable cold archive. Transfer verification covers the bytes, and the MongoDB restore procedure verifies and activates the database.

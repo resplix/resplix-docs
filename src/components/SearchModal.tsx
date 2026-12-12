@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Box, Network, Database, FileText } from 'lucide-react';
-import { DocPage, SearchResult } from '../types';
+import type { DocPage } from '../types';
+import { searchDocs } from '../search';
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   pages: DocPage[];
-  onSelectPage: (pageId: string) => void;
+  onSelectPage: (pageId: string, heading?: string) => void;
 }
 
 export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModalProps) {
@@ -22,45 +23,7 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
     }
   }, [isOpen]);
 
-  // Fuzzy filter across titles, summaries, sections, code
-  const results: SearchResult[] = query.trim()
-    ? pages.flatMap((page) => {
-        const hits: SearchResult[] = [];
-        const q = query.toLowerCase();
-
-        if (page.title.toLowerCase().includes(q) || page.summary.toLowerCase().includes(q)) {
-          hits.push({
-            pageId: page.id,
-            pageTitle: page.title,
-            category: page.category,
-            categoryLabel: page.categoryLabel,
-            snippet: page.summary,
-          });
-        }
-
-        page.sections.forEach((sec) => {
-          if (sec.title.toLowerCase().includes(q) || sec.content.toLowerCase().includes(q)) {
-            hits.push({
-              pageId: page.id,
-              pageTitle: page.title,
-              category: page.category,
-              categoryLabel: page.categoryLabel,
-              sectionId: sec.id,
-              sectionTitle: sec.title,
-              snippet: sec.content.slice(0, 120) + '...',
-            });
-          }
-        });
-
-        return hits;
-      }).slice(0, 8)
-    : pages.slice(0, 5).map((page) => ({
-        pageId: page.id,
-        pageTitle: page.title,
-        category: page.category,
-        categoryLabel: page.categoryLabel,
-        snippet: page.summary,
-      }));
+  const results = searchDocs(pages, query);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -74,7 +37,7 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (results[selectedIndex]) {
-        onSelectPage(results[selectedIndex].pageId);
+        onSelectPage(results[selectedIndex].pageId, results[selectedIndex].sectionId);
         onClose();
       }
     }
@@ -93,7 +56,8 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
           <Search className="w-4 h-4 text-[#9ca3af] shrink-0" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            aria-label="Search documentation"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -118,7 +82,7 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
               <button
                 key={`${res.pageId}-${idx}`}
                 onClick={() => {
-                  onSelectPage(res.pageId);
+                  onSelectPage(res.pageId, res.sectionId);
                   onClose();
                 }}
                 className={`w-full text-left p-3 rounded-lg text-xs transition-colors flex items-start gap-3 ${
@@ -176,7 +140,6 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
             <span>&crarr; Select</span>
             <span>ESC Close</span>
           </div>
-          <span>Resplix Sleek Engine</span>
         </div>
       </div>
     </div>

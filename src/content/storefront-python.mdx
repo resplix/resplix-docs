@@ -1,0 +1,24 @@
+---
+{
+  "id": "storefront-python",
+  "slug": "storefront-python",
+  "title": "Storefront: Python binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the Python binding and use the operations it exposes.",
+  "order": 47,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`python@v1.0.0`](https://github.com/resplix/storefront/tree/python@v1.0.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/python); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Import `StorefrontClient` from `storefront_py`. The client exposes synchronous native calls for `generate_path`, `upload`, `download`, `exists`, `delete`, and `presign_url`. Upload and download are buffered. Path helpers support generation, parsing, normalization, and user ID validation. For a source build, create a virtual environment, install maturin, then run `maturin develop --release` inside `bindings/python`. Use a compatible wheel if the selected release provides one.

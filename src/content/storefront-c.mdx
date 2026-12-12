@@ -1,0 +1,24 @@
+---
+{
+  "id": "storefront-c",
+  "slug": "storefront-c",
+  "title": "Storefront: C ABI binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the C ABI binding and use the operations it exposes.",
+  "order": 48,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`cabi@v1.0.0`](https://github.com/resplix/storefront/tree/cabi@v1.0.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/cabi); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Build the native library with `cargo build --release --manifest-path bindings/cabi/Cargo.toml`. Include `storefront.h` and link the matching library. Create an opaque handle with `sf_client_new` or `sf_client_new_with_params`. The ABI exposes upload, buffered download, delete, exists, presign, path generation and validation, and a compiled-provider bitmask via `sf_capabilities`. Release the client with `sf_client_free`, returned bytes with `sf_bytes_free`, owned strings with `sf_string_free`, and error handles with `sf_error_free`. Read error text before freeing its handle.

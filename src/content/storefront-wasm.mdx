@@ -1,0 +1,39 @@
+---
+{
+  "id": "storefront-wasm",
+  "slug": "storefront-wasm",
+  "title": "Storefront: WebAssembly path helpers",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build the private WebAssembly path and schema package from source.",
+  "order": 52,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": ["storefront-installation", "storefront-path-schema"]
+}
+---
+
+## Source build
+
+The [pinned Storefront checkout](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/npm) marks `@resplix/storefront-wasm` private. Its manifest defines two build targets for the WebAssembly output. The build commands are verified against the manifest. Browser runtime verification is pending.
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack --locked
+cd bindings/npm
+npm run build
+npm run build:web
+```
+
+Use the bundler output for a bundler that supports the generated Wasm glue. Use the web output's generated initialization function when importing it directly in a browser.
+
+## Exports
+
+| Helper | Operation |
+| --- | --- |
+| `generate_path_js(user_id, category, filename)` | Generate a Storefront object key. |
+| `generate_path_with_parts_js(user_id, category, filename, iso_timestamp, object_id)` | Generate a key from an explicit UTC timestamp and UUID. |
+| `parse_path_js(path)` | Parse key components into a JavaScript value. |
+| `normalize_category_js(category)` | Normalize a category name. |
+| `validate_user_id_js(user_id)` | Validate the user ID. |
+
+Use the native SDKs or a backend service for provider operations such as uploads, listing, and presigning.

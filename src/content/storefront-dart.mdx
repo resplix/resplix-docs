@@ -1,0 +1,32 @@
+---
+{
+  "id": "storefront-dart",
+  "slug": "storefront-dart",
+  "title": "Storefront: Dart binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the Dart binding and use the operations it exposes.",
+  "order": 51,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`dart@v0.5.0`](https://github.com/resplix/storefront/tree/dart@v0.5.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/dart); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Build the dynamic library from the pinned checkout, then resolve the Dart dependencies.
+
+```bash
+cargo build --release --manifest-path bindings/cabi/Cargo.toml
+cd bindings/dart
+dart pub get
+```
+
+The checked-in `example/smoke_test.dart` hard-codes the Windows DLL filename. On Windows, run it with `dart run example/smoke_test.dart` from `bindings/dart`. On Linux or macOS, pass the absolute path to `libstorefront_cabi.so` or `libstorefront_cabi.dylib` through `libPath` when calling `StorefrontClient.init` or the static path helpers. The Dart wrapper exposes initialization, byte upload and download, deletion, existence checks, presigning, and path helpers. Use `dispose` to release the client handle when finished. Flutter packaging needs to bundle the correct native library for the target device.

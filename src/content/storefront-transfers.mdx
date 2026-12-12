@@ -1,0 +1,50 @@
+---
+{
+  "id": "storefront-transfers",
+  "slug": "storefront-transfers",
+  "title": "Storefront: Transfers and ranges",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Stream objects, complete multipart uploads, read byte ranges, and fan out a Rust stream.",
+  "order": 44,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-go",
+    "storefront-rust",
+    "storefront-lifecycle"
+  ]
+}
+---
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+
+## Streaming and buffered transfers
+
+On Rust, `upload(path, reader, Some(length))` uses a direct upload for known lengths up to 100 MiB. Larger or unknown lengths dispatch to the provider's multipart method with a default 5 MiB part size. Use `upload_multi_part` to request the multipart method explicitly. The provider decides how it implements that method. `upload_bytes` and `download_bytes` buffer bytes. `download` returns an async reader.
+
+Go `Client.Upload` accepts an `io.Reader`, and `Client.Download` returns an `io.ReadCloser`. In this checkout the S3 single-upload provider buffers the entire reader before sending it. Use explicit multipart for bounded part-by-part uploads. Use `bytes.NewReader` and `io.ReadAll` for buffered payloads, or copy the returned stream to an `io.Writer`. In this Go checkout the S3 full-download adapter closes the SDK response body before the pipe copy finishes. For that revision, use the verified provider range path or the underlying SDK if a full download fails.
+
+## Explicit multipart uploads
+
+On the Go provider's `MultipartSink`, call `Begin`, upload numbered parts with `UploadPart`, collect ETags, and call `Commit` with parts in ascending part-number order. The S3 adapter passes that order to the service. Rust providers expose the corresponding `MultipartSink` and complete with a list of parts. S3-compatible endpoints commonly require at least 5 MiB for each nonfinal part. Check requirements on the backend you run.
+
+For an explicit transient part failure, retry the same upload ID and part number with the same bytes and keep the latest confirmed ETag. On terminal failure, call `Abort` using a live cleanup context. When completion is ambiguous, verify whether the object already exists with the expected integrity metadata before restarting the upload. Local multipart staging is temporary and a failed local commit can discard staged parts. For retry across processes, retain upload state externally where the provider supports it.
+
+## S3 byte ranges
+
+Use Go `provider.S3Provider.DownloadRange` or `DownloadRanges`, or Rust `providers::StorageProvider::fetch_range` and `fetch_batch_ranges` with the S3 provider. The general Rust and Go clients have no range methods. Both APIs use zero-based, inclusive start and end. `0–3` is four bytes. Go rejects a negative start or an end before the start. Rust uses unsigned offsets.
+
+S3 sends one `GetObject` request per range. Go `DownloadRanges` and the Rust fallback for `fetch_batch_ranges` issue separate requests in the supplied order and return range metadata alongside bytes. A successful fallback does not imply that the provider supports native batched or parallel ranges. On a provider without a range implementation, expect an unsupported-operation error. Rust's default is `Error::Provider`. For Go, inspect the provider error and capability flags.
+
+## Runnable multipart and ranges
+
+The example uses the filesystem by default. To use a disposable S3-compatible server, create `hot` and `archive` buckets, leave `unavailable` absent, and set `STOREFRONT_S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`. It checks multipart completion, abort, range result order, SHA-256-verified moves, and failure preservation.
+
+```go {"source": "storefront/transfers.go", "label": "transfers.go"}
+```
+
+## Rust broadcast pipeline
+
+Use `Client::as_broadcast_target(name, path)` and pass targets to `broadcast`. Supply a stream of numbered `BroadcastEvent::Chunk` entries with shared `Arc<[u8]>` data. Finish with `BroadcastEvent::Finish` or cancel with `BroadcastEvent::Abort`. A bounded queue per target applies backpressure. Inspect the per-target report in strict, best-effort, or quorum mode.
+
+S3 and its compatible presets, native GCS, and local providers expose multipart sinks in this checkout. Feature-enabled Drive, Dropbox, and OneDrive can use `MonolithicSinkAdapter` to stream through their ordinary provider upload. Azure has no broadcast sink here. The pipeline does not retry or cancel stragglers early once quorum is met. See [the pinned broadcast implementation](https://github.com/resplix/storefront/blob/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/rust/storefront-rs/src/pipeline/mod.rs).

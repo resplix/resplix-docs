@@ -1,0 +1,36 @@
+---
+{
+  "id": "radixip-overview",
+  "title": "RadixIP: IP lookup and policy",
+  "slug": "radixip",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "IP prefix matching, policy enforcement, and rate limiting for applications and gRPC sidecars.",
+  "readTime": "5 min read",
+  "badge": "MIT Licensed",
+  "badgeVariant": "purple",
+  "githubRepo": "https://github.com/resplix/radixip",
+  "license": "MIT",
+  "relatedPages": [
+    "radixip-quickstart",
+    "radixip-architecture",
+    "radixip-benchmarks"
+  ],
+  "order": 60,
+  "aliases": [
+    "/radixip"
+  ]
+}
+---
+
+[Open the interactive simulation](/playgrounds/radixip).
+
+## IP lookup and request policy [#radixip-intro]
+
+RadixIP stores IPv4 and IPv6 CIDRs and returns the metadata for the longest matching prefix. Build a [Go](/docs/radixip-go-engine) or [Rust](/docs/radixip-rust-engine) engine to resolve IPs in your application.
+
+To enforce limits at the request boundary, use [policy YAML](/docs/radixip-policy) with the [HTTP integrations](/docs/radixip-http) or [a gRPC sidecar](/docs/radixip-kubernetes).
+
+## Engine Micro-Benchmark Comparison [#radixip-benchmarks-preview]
+
+See the [benchmark methodology](https://github.com/Mwangi-Derrick/radixip/blob/main/docs/guides/benchmark-methodology.md), [reproduction commands](https://github.com/Mwangi-Derrick/radixip/blob/main/docs/guides/benchmarking.md), and [benchmark workflow results](https://github.com/Mwangi-Derrick/radixip/actions/workflows/benchmarks.yml).

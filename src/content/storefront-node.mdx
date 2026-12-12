@@ -1,0 +1,24 @@
+---
+{
+  "id": "storefront-node",
+  "slug": "storefront-node",
+  "title": "Storefront: Node binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the Node binding and use the operations it exposes.",
+  "order": 46,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`node@v1.0.0`](https://github.com/resplix/storefront/tree/node@v1.0.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/node); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Create the client with the asynchronous `StorefrontClient.create(options)` factory. The declaration exposes `generatePath`, `upload` and `download` with buffers, `exists`, `delete`, and `presignUrl(path, method, seconds)`. The package also exports path generation with explicit parts, parsing, category normalization, and user-ID validation. Use the platform native addon compatible with your Node runtime. For a source build, run `npm install` and `npm run build` from `bindings/node` with the corresponding Rust toolchain.

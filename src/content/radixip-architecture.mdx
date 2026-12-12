@@ -1,0 +1,35 @@
+---
+{
+  "id": "radixip-architecture",
+  "title": "RadixIP: Architecture & Memory Layout",
+  "slug": "radixip/architecture",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "How the tree representation and engine variant affect lookup and concurrency.",
+  "readTime": "6 min read",
+  "badge": "Deep Dive",
+  "badgeVariant": "info",
+  "githubRepo": "https://github.com/resplix/radixip",
+  "license": "MIT",
+  "relatedPages": [
+    "radixip-benchmarks",
+    "radixip-overview"
+  ],
+  "order": 80,
+  "aliases": [
+    "/radixip/architecture"
+  ]
+}
+---
+
+## Tree representation and memory layout [#memory-layout]
+
+A binary trie follows individual address bits. A compressed Patricia trie collapses single-child chains into longer edges. An adaptive radix tree uses node representations sized to their fanout. Matching returns the most specific stored prefix that covers the address. See the [Go implementation choices](/docs/radixip-go-engine#construction-and-tree-selection) and [Rust implementation choices](/docs/radixip-rust-engine#construction-and-tree-selection).
+
+### Concurrency
+
+The engine variant selects its synchronization strategy and whether data is sharded. Node type options include ordinary, atomic, padded, and lock-free representations where the selected tree supports them. Test the actual variant you deploy with your workload.
+
+### Performance
+
+See [benchmark methodology and results](/benchmarks#benchmark-tables) for workloads, commands, and output.

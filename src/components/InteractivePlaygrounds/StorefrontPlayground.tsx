@@ -1,30 +1,29 @@
 import { useState } from 'react';
-import { Database, Link2, Sparkles, Copy, Check, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Database, Link2, Copy, Check, ShieldCheck } from 'lucide-react';
 
 export function StorefrontPlayground() {
   const [provider, setProvider] = useState<'r2' | 's3' | 'gcs' | 'azure'>('r2');
   const [tenantId, setTenantId] = useState('user-8492');
   const [category, setCategory] = useState('avatars');
   const [filename, setFilename] = useState('profile.png');
-  const [ttlMinutes, setTtlMinutes] = useState(60);
   const [copied, setCopied] = useState<string | null>(null);
 
   // Generate deterministic path
   const currentMonth = '2026-08';
   const mockUuid = '7f3a8b21-c45e-49b9-8e12-d9c0e4f1a238';
-  const ext = filename.split('.').pop() || 'bin';
+  const ext = filename.includes('.') ? filename.split('.').at(-1) ?? '' : '';
   const cleanExt = ext.replace(/[^a-zA-Z0-9]/g, '');
-  const deterministicPath = `${tenantId}/${category}/${currentMonth}/${mockUuid}.${cleanExt}`;
+  const objectKey = `${tenantId}/${category}/${currentMonth}/${mockUuid}${cleanExt ? `.${cleanExt}` : ''}`;
 
-  // Mock presigned URL based on provider
+  // Example hosts illustrate the endpoint shape without contacting a provider.
   const providerHosts: Record<string, string> = {
-    r2: 'https://media-prod.098492842.r2.cloudflarestorage.com',
-    s3: 'https://media-production.s3.us-west-2.amazonaws.com',
-    gcs: 'https://storage.googleapis.com/media-production',
-    azure: 'https://resplixprod.blob.core.windows.net/media'
+    r2: 'https://example-account.r2.cloudflarestorage.com/media',
+    s3: 'https://example-bucket.s3.us-west-2.amazonaws.com',
+    gcs: 'https://storage.googleapis.com/example-bucket',
+    azure: 'https://exampleaccount.blob.core.windows.net/media'
   };
 
-  const presignedUrl = `${providerHosts[provider]}/${deterministicPath}?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=${ttlMinutes * 60}&X-Amz-Signature=d847192837482...`;
+  const exampleUrl = `${providerHosts[provider]}/${objectKey.split('/').map(encodeURIComponent).join('/')}`;
 
   const copyText = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -41,13 +40,10 @@ export function StorefrontPlayground() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
-              Interactive Storefront Simulator
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
-                Live Schema Engine
-              </span>
+              Storefront path simulation
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Simulate deterministic path generation & presigned client upload credentials in real-time.
+              Preview an object key and the endpoint format for the selected provider.
             </p>
           </div>
         </div>
@@ -56,13 +52,13 @@ export function StorefrontPlayground() {
       {/* Inputs grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-5">
         <div>
-          <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <label htmlFor="playground-provider-select" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Target Cloud Provider
           </label>
           <select
             id="playground-provider-select"
             value={provider}
-            onChange={(e) => setProvider(e.target.value as any)}
+            onChange={(e) => setProvider(e.target.value as typeof provider)}
             className="w-full text-xs rounded-md border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="r2">Cloudflare R2 (Zero Egress)</option>
@@ -73,7 +69,7 @@ export function StorefrontPlayground() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <label htmlFor="playground-tenant-input" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Tenant / User ID
           </label>
           <input
@@ -87,7 +83,7 @@ export function StorefrontPlayground() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <label htmlFor="playground-category-select" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Storage Category
           </label>
           <select
@@ -105,7 +101,7 @@ export function StorefrontPlayground() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <label htmlFor="playground-filename-input" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Filename / Extension
           </label>
           <input
@@ -121,15 +117,15 @@ export function StorefrontPlayground() {
 
       {/* Output preview cards */}
       <div className="space-y-3">
-        {/* Deterministic Path Output */}
+        {/* Object key */}
         <div className="p-3 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
-              Generated Deterministic Multi-Tenant Path
+              Sample object key
             </span>
             <button
-              onClick={() => copyText(deterministicPath, 'path')}
+              onClick={() => copyText(objectKey, 'path')}
               className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1"
             >
               {copied === 'path' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -137,19 +133,19 @@ export function StorefrontPlayground() {
             </button>
           </div>
           <div className="font-mono text-xs text-neutral-900 dark:text-emerald-400 break-all bg-white dark:bg-[#0c1017] p-2 rounded border border-neutral-200 dark:border-neutral-800">
-            {deterministicPath}
+            {objectKey}
           </div>
         </div>
 
-        {/* Presigned Direct Upload URL */}
+        {/* Example URL */}
         <div className="p-3 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 flex items-center gap-1.5">
               <Link2 className="w-3.5 h-3.5 text-purple-500" />
-              Client Presigned Direct Upload URL (Expires in {ttlMinutes}m)
+              Sample object URL
             </span>
             <button
-              onClick={() => copyText(presignedUrl, 'url')}
+              onClick={() => copyText(exampleUrl, 'url')}
               className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1"
             >
               {copied === 'url' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -157,7 +153,7 @@ export function StorefrontPlayground() {
             </button>
           </div>
           <div className="font-mono text-xs text-neutral-600 dark:text-neutral-300 break-all bg-white dark:bg-[#0c1017] p-2 rounded border border-neutral-200 dark:border-neutral-800">
-            {presignedUrl}
+            {exampleUrl}
           </div>
         </div>
       </div>

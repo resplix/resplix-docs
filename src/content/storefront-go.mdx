@@ -1,0 +1,36 @@
+---
+{
+  "id": "storefront-go",
+  "slug": "storefront-go",
+  "title": "Storefront: Go client API",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Construct the Go client and work with object keys, streams, and capabilities.",
+  "order": 41,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-rust",
+    "storefront-providers",
+    "storefront-transfers"
+  ]
+}
+---
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+
+## Configure a client
+
+Construct `storage.NewConfig(provider, bucket)` and set `WithCredentials(map[string]any)`, `WithRegion`, and `WithEndpoint` as the backend requires. Call `NewClient(ctx, config)` and keep the client for reuse. Use `NewClientWithResolver(ctx, config, resolver)` to supply an application resolver. See [provider recipes](/docs/storefront-providers).
+
+## Public methods
+
+| Goal | Method |
+| --- | --- |
+| Generate a key | `PathFor(userID, category, filename) (string, error)`. |
+| Stream object data | `Upload(ctx, path, io.Reader)` and `Download(ctx, path)`. Close the returned reader and check read errors. |
+| Inspect or enumerate | `Exists(ctx, path)`, `Stat(ctx, path)`, and `List(ctx, prefix)`. |
+| Copy or delete | `Copy(ctx, provider.CopyRequest)` and `Delete(ctx, path)`. |
+| Temporarily grant access | `PresignUpload(ctx, path, expires)` and `PresignDownload(ctx, path, expires)`. Durations are `time.Duration`. |
+| Discover runtime support | `Capabilities(ctx)` and `Restore(ctx, path)` where supported. |
+
+The concrete provider exposes explicit multipart and range methods. See [transfers](/docs/storefront-transfers) for semantics. The [local quickstart](/docs/storefront-quickstart) shows error handling and a temporary backend.

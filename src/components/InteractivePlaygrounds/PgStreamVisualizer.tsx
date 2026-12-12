@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Layers, CheckCircle2, Play, Pause, RotateCcw, ArrowRight, ShieldCheck, Database, HardDrive } from 'lucide-react';
+import { Layers, Play, Pause, RotateCcw, Database } from 'lucide-react';
 
 interface WorkerState {
   id: number;
@@ -12,7 +12,6 @@ interface WorkerState {
 
 export function PgStreamVisualizer() {
   const [isRunning, setIsRunning] = useState(false);
-  const [totalBackedUpGb, setTotalBackedUpGb] = useState(482.4);
   const [workers, setWorkers] = useState<WorkerState[]>([
     { id: 1, range: 'CTID: 0 - 25,000', progress: 84, status: 'streaming', currentCtid: '(21040, 14)', s3Part: 'part-0001.parquet' },
     { id: 2, range: 'CTID: 25,001 - 50,000', progress: 76, status: 'streaming', currentCtid: '(38102, 9)', s3Part: 'part-0002.parquet' },
@@ -21,7 +20,7 @@ export function PgStreamVisualizer() {
   ]);
 
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (isRunning) {
       interval = setInterval(() => {
         setWorkers((prev) =>
@@ -29,7 +28,7 @@ export function PgStreamVisualizer() {
             if (w.progress >= 100) {
               return { ...w, status: 'completed', progress: 100 };
             }
-            const nextProg = Math.min(100, w.progress + Math.floor(Math.random() * 4) + 1);
+            const nextProg = Math.min(100, w.progress + 4);
             return {
               ...w,
               progress: nextProg,
@@ -37,7 +36,6 @@ export function PgStreamVisualizer() {
             };
           })
         );
-        setTotalBackedUpGb((prev) => parseFloat((prev + 1.2).toFixed(1)));
       }, 600);
     }
     return () => clearInterval(interval);
@@ -45,7 +43,6 @@ export function PgStreamVisualizer() {
 
   const resetSimulation = () => {
     setIsRunning(false);
-    setTotalBackedUpGb(482.4);
     setWorkers([
       { id: 1, range: 'CTID: 0 - 25,000', progress: 20, status: 'streaming', currentCtid: '(5000, 14)', s3Part: 'part-0001.parquet' },
       { id: 2, range: 'CTID: 25,001 - 50,000', progress: 15, status: 'streaming', currentCtid: '(28000, 9)', s3Part: 'part-0002.parquet' },
@@ -63,13 +60,10 @@ export function PgStreamVisualizer() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
-              pg-stream: Distributed CTID Engine
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium">
-                WAL + Checkpointed
-              </span>
+              PostgreSQL worker simulation
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Live visualization of physical page block range distribution streaming directly to S3 Parquet.
+              Follow sample page ranges as workers stream and checkpoint their output.
             </p>
           </div>
         </div>
@@ -85,7 +79,7 @@ export function PgStreamVisualizer() {
             }`}
           >
             {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {isRunning ? 'Pause Stream' : 'Start Stream Workers'}
+            {isRunning ? 'Pause simulation' : 'Start simulation'}
           </button>
           <button
             onClick={resetSimulation}
@@ -94,26 +88,6 @@ export function PgStreamVisualizer() {
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
-        </div>
-      </div>
-
-      {/* Cluster telemetry banner */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-        <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
-          <span className="text-[11px] text-neutral-500">Active Workers</span>
-          <span className="text-sm font-bold font-mono text-neutral-900 dark:text-white block mt-0.5">4 Distributed Nodes</span>
-        </div>
-        <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
-          <span className="text-[11px] text-neutral-500">Backed Up Volume</span>
-          <span className="text-sm font-bold font-mono text-indigo-600 dark:text-indigo-400 block mt-0.5">{totalBackedUpGb} GB</span>
-        </div>
-        <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
-          <span className="text-[11px] text-neutral-500">Locking Mode</span>
-          <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5">Zero-Lock (Non-blocking)</span>
-        </div>
-        <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
-          <span className="text-[11px] text-neutral-500">Storage Format</span>
-          <span className="text-sm font-bold font-mono text-neutral-900 dark:text-white block mt-0.5">S3 Zstd Parquet</span>
         </div>
       </div>
 

@@ -1,0 +1,56 @@
+---
+{
+  "id": "radixip-kubernetes",
+  "slug": "radixip-kubernetes",
+  "title": "RadixIP: Sidecars and Kubernetes",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Render and install the checkout Helm chart, mount policies, and diagnose sidecar traffic.",
+  "order": 111,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-grpc-client",
+    "radixip-policy",
+    "radixip-distributed"
+  ]
+}
+---
+
+## Choose a sidecar and its ports
+
+Both flavors expose the `radixip.v1.RadixService` contract. From the app container in the same Pod, target the sidecar's loopback port. Chart defaults are Go gRPC 50051 and metrics 9090, or Rust gRPC 50052 and metrics 9091. The operator has separate metrics and health ports, 8080 and 8081. Go and Rust images can be built from the corresponding Dockerfiles in the [checkout](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docker). Check that the selected chart image and tag are available before installing.
+
+## Helm from a checkout
+
+Clone [RadixIP](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f), select the documented commit, and save these overrides as `values.yaml`. Set an existing Redis primary service in `externalRedis.url`. Use credentials from Kubernetes Secrets in workload configurations that require authentication.
+
+```yaml {"source": "radixip/kubernetes/values.yaml", "label": "values.yaml"}
+```
+
+```bash
+helm lint ./deploy/helm/radixip -f values.yaml
+helm template radixip ./deploy/helm/radixip -f values.yaml
+helm template radixip ./deploy/helm/radixip -f values.yaml --set sidecar.flavor=rust
+helm upgrade --install radixip ./deploy/helm/radixip -f values.yaml
+```
+
+The sample workload renders a sidecar named `radixip-rate-limiter`. For an existing workload, attach that container and mount the policy ConfigMap at `/etc/radixip`. Set the mounted YAML through `sidecar.config.configMap.data` in the sample and supply the actual policy path in sidecar settings. Mount the directory if you need ConfigMap updates followed by reloads. A `subPath` mount won't receive ConfigMap updates.
+
+## CRD policy
+
+The `radixip.io/v1alpha1` `RateLimiterPolicy` API targets workloads and has its own schema. The controller observes workload policy state, including whether the sidecar is present. A ConfigMap supplies the actual runtime YAML. Use the [operator documentation](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/deploy/operator) for the controller's reconciliation scope.
+
+```yaml {"source": "radixip/kubernetes/policy-crd.yaml", "label": "policy-crd.yaml"}
+```
+
+## Shared Redis and Sentinel
+
+`externalRedis.url` configures the chart's external Redis endpoint. Shared quota configuration also depends on the sidecar environment. Set `RADIXIP_RATE_LIMIT_REDIS_URL`, `RADIXIP_RATE_LIMIT_NAMESPACE`, and `RADIXIP_RATE_LIMIT_MODE` consistently across replicas. For Sentinel, supply `RADIXIP_RATE_LIMIT_SENTINELS` and `RADIXIP_RATE_LIMIT_SENTINEL_MASTER` in the workload environment. Check quota and XDP synchronization settings separately. Use the [Redis quota guide](/docs/radixip-distributed) for mode choices.
+
+## XDP prerequisites
+
+Use a Linux kernel and interface with the chosen attach mode, a mounted BPF filesystem for pinned objects, and enough Linux capabilities to load and attach the program. Verify the Go sidecar build includes the expected XDP support, and check interface names and the chart's security and host-volume settings on a disposable node. Use the [XDP integration guide](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/guides/ebpf-xdp-integration.md) for attach and fallback behavior. Keep XDP off for ordinary unprivileged installs.
+
+## Health and troubleshooting
+
+Check the operator's `/healthz` and `/readyz` probes first. Inspect the sample Pod's container readiness, check the sidecar logs for YAML parsing or auth errors, and test a gRPC call from the app's network namespace. Verify the mounted file, selected flavor's ports, and the installed CRD status. With Redis enabled, verify primary reachability and compare quota namespaces and modes across replicas. Rendering verifies manifests. The target cluster, registry images, external Redis, and kernel features determine runtime behavior.

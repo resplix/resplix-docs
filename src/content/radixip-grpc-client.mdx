@@ -1,0 +1,27 @@
+---
+{
+  "id": "radixip-grpc-client",
+  "slug": "radixip-grpc-client",
+  "title": "RadixIP: gRPC client calls",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Call the generated RadixService client and handle gRPC status codes.",
+  "order": 108,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-grpc-server",
+    "radixip-kubernetes"
+  ]
+}
+---
+
+## Client setup
+
+The protocol in [`radixip.proto`](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/proto/radixip/v1/radixip.proto) defines `Insert`, `Lookup`, `Remove`, `Contains`, `Clear`, `GetStats`, and `StreamInsert`. Go clients import the generated `proto/radixip/v1` package from the `proto/radixip` module. This module layout is available with the Go release workflow changes. Until then, a checkout at the protocol revision supplies the generated files.
+
+Use a deadline, close the connection at shutdown, and use transport credentials appropriate for the deployment. The example uses plaintext for a loopback sidecar. Check for `ResourceExhausted` and server retry metadata on limited calls.
+
+## Complete Go client
+
+```go {"source": "radixip/grpc-client.go", "label": "grpc-client.go"}
+```

@@ -1,0 +1,40 @@
+---
+{
+  "id": "radixip-bindings",
+  "slug": "radixip/bindings",
+  "title": "RadixIP: Python, Node, and C policy bindings",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Embed the local RadixIP policy engine in Python, Node.js, C, and C++ applications.",
+  "readTime": "3 min read",
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-distributed",
+    "radixip-quickstart"
+  ],
+  "order": 110,
+  "aliases": [
+    "/radixip/bindings"
+  ]
+}
+---
+
+## Install the binding [#install-bindings]
+
+The binding releases ship separately. Select a package for your platform and architecture.
+
+- Python targets the [Python wheel 1.3.1 release](https://github.com/Mwangi-Derrick/radixip/releases/tag/python-wheel-v1.3.1). Install the matching wheel with pip in a compatible interpreter environment.
+- Node targets the [Node addon 1.1.1 release](https://github.com/Mwangi-Derrick/radixip/releases/tag/node-addon-v1.1.1). Check the release's platform package and Node ABI support.
+- The [C/C++ v1.3.1 release](https://github.com/Mwangi-Derrick/radixip/releases/tag/c-lib-v1.3.1) provides native headers and libraries.
+
+## Configure a local rate limit [#configure-policy]
+
+Use the [shared YAML file and native HTTP examples](/docs/radixip-http#shared-policy).
+
+## Apply route rules [#policy-requests]
+
+Python uses `RadixPolicy.from_yaml`, `check_ip`, and `check_request`, with a `retry_after_seconds` field. Node uses `RadixPolicy.fromYaml`, `checkIp`, and `checkRequest`, with a `retryAfterSeconds` field. Both bindings expose a separate engine for insert, lookup, remove, and stats. The binding's `contains(ip)` is an IP coverage check. Go and Rust engine `contains` take a CIDR for exact membership.
+
+## Call the policy from C or C++ [#c-policy]
+
+See [the ABI reference and complete C example](/docs/radixip-c-abi).

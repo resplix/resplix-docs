@@ -1,0 +1,26 @@
+---
+{
+  "id": "storefront-cpp",
+  "slug": "storefront-cpp",
+  "title": "Storefront: C++ binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the C++ binding and use the operations it exposes.",
+  "order": 49,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`cabi@v1.0.0`](https://github.com/resplix/storefront/tree/cabi@v1.0.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/cabi); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Build the C ABI crate, include `storefront.hpp` in a C++20 project, and link the matching native library. The `storefront::Client` wrapper owns the native handle and provides upload, buffered download, exists, delete, presign, and path helpers. The wrapper converts native failures into `storefront::Error` and releases temporary native allocations. `storefront::capabilities()` reports provider families compiled into the library.
+
+At this checkout, the C++ header aliases `ErrorHandle` to the undefined `sf_error` type. The C header declares `SfError`. Use the C header from C++ until a matching wrapper fix is available.

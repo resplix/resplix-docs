@@ -1,0 +1,37 @@
+---
+{
+  "id": "storefront-rust",
+  "slug": "storefront-rust",
+  "title": "Storefront: Rust client API",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Construct the async client and identify its provider operations.",
+  "order": 42,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-go",
+    "storefront-providers",
+    "storefront-transfers"
+  ]
+}
+---
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+
+## Configure a client
+
+The crate is `storefront-rs`, imported as `storefront_rs`. For this checkout, add `rust/storefront-rs` as a Cargo path dependency and enable the desired provider features. Construct `Config::new(Provider, bucket)`. Supply JSON credentials via `with_credentials` and configure `with_region`, `with_endpoint`, and `with_gcs_backend` as appropriate. Call `Client::new(config).await?`. Use `Client::with_resolver(config, Arc<dyn PathResolver>)` to override path resolution.
+
+## Public methods
+
+| Goal | Method |
+| --- | --- |
+| Generate a key | `path_for(user_id, category, filename)`, with an optional filename. |
+| Transfer | `upload(path, reader, content_length)`, `upload_bytes`, `upload_multi_part`, `download`, and `download_bytes`. |
+| Inspect | `list(Option<&str>)`, `stat(path)`, and `exists(path)`. |
+| Mutate | `copy(CopyRequest)` and `delete(path)`. |
+| Presign | `presign_url(path, method, expires_in)`, where expiration is in seconds. |
+| Discover support | `capabilities()` reports provider flags. `restore(path)` requests supported native restoration. |
+| Prepare fan-out | `as_broadcast_target(name, path)` accepts providers with an available multipart sink or adapter. |
+
+Use provider-specific traits for ranged reads. See the [local quickstart](/docs/storefront-quickstart), [transfers reference](/docs/storefront-transfers), and [provider matrix](/docs/storefront-providers).

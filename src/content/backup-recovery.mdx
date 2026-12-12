@@ -1,0 +1,34 @@
+---
+{
+  "id": "backup-recovery",
+  "slug": "backup-recovery",
+  "title": "Backup recovery contract",
+  "category": "reliability",
+  "categoryLabel": "Reliability",
+  "summary": "Understand byte offsets, verified restore, and database recovery positions.",
+  "readTime": "4 min read",
+  "githubRepo": "https://github.com/resplix/wal-rs/tree/main/crates/backup-relay",
+  "relatedPages": [
+    "pgstream-overview",
+    "mongo-stream",
+    "mysql-stream",
+    "cassandra-stream"
+  ],
+  "order": 180,
+  "aliases": [
+    "/backup-recovery"
+  ]
+}
+---
+
+## Transfer a retained artifact [#transport]
+
+Use a dedicated relay state directory and a separate destination state directory. Recovery binds the original immutable source, chunk size, and restore destination. Plan capacity for both bounded spools and the complete destination output.
+
+## Resume at the durable offset [#checkpoint]
+
+A checkpoint gives the first byte after the last durable chunk. A process can write another chunk and crash before recording it. Reapply that range at the same offset or truncate the unfinished tail to the checkpoint first.
+
+## Verify before activation [#activation]
+
+Verify the complete restored artifact by length and BLAKE3. Then follow the connector’s database recovery and verification procedure. A PostgreSQL LSN, MongoDB change-stream resume token, or MySQL GTID describes database progress separately from byte-transfer progress.

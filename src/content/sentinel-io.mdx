@@ -1,0 +1,32 @@
+---
+{
+  "id": "sentinel-io",
+  "slug": "sentinel-io",
+  "title": "Sentinel IO",
+  "category": "reliability",
+  "categoryLabel": "Reliability",
+  "summary": "Detect process signals and infrastructure degradation from Rust.",
+  "readTime": "2 min read",
+  "githubRepo": "https://github.com/resplix/sentinel-io",
+  "relatedPages": [
+    "wal",
+    "backup-recovery"
+  ],
+  "order": 160,
+  "aliases": [
+    "/sentinel-io"
+  ]
+}
+---
+
+## Install [#install]
+
+Add the crate to an application that owns the retry and checkpoint policy.
+
+```bash {"label":"Cargo"}
+cargo add resplix-sentinel-io
+```
+
+## Integration [#integration]
+
+Use the library’s signal and watcher APIs at the application boundary. Let the application decide whether to pause intake, drain, or persist a checkpoint. Consult the repository for the platform support of each detector.

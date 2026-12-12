@@ -1,0 +1,23 @@
+---
+{
+  "id": "fault-harness",
+  "slug": "fault-harness",
+  "title": "Fault Harness",
+  "category": "reliability",
+  "categoryLabel": "Reliability",
+  "summary": "Exercise recovery against controlled failures in disposable infrastructure.",
+  "readTime": "2 min read",
+  "githubRepo": "https://github.com/resplix/fault-harness",
+  "relatedPages": [
+    "backup-recovery"
+  ],
+  "order": 190,
+  "aliases": [
+    "/fault-harness"
+  ]
+}
+---
+
+## Recovery rehearsal [#rehearsal]
+
+Place the test TCP proxy between a test client and its disposable database, interrupt the transport, and verify recovery and the destination data. The Rust and Go repositories document their respective APIs and examples.

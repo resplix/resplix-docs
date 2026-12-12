@@ -1,0 +1,60 @@
+---
+{
+  "id": "radixip-go-engine",
+  "slug": "radixip-go-engine",
+  "title": "RadixIP: Go engine API",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Construct an engine and match IPv4 and IPv6 addresses against CIDR prefixes.",
+  "order": 81,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-rust-engine",
+    "radixip-policy"
+  ]
+}
+---
+
+Go checkout baseline: [`f72ba70aa1b0`](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+
+## Construction and tree selection
+
+Import `github.com/Mwangi-Derrick/radixip/lib/go/engine`. Construct with `NewEngineWrapperWithTree(engineVariant, nodeVariant, compressed)`.
+
+| Tree | Example selection | Representation |
+| --- | --- | --- |
+| Binary trie | `EngineStandard, AtomicTrieNode, false` | Traverses a bit at a time. |
+| Patricia trie | `EngineStandard, NormalRadixNode, true` | Compresses runs of single-child edges. |
+| Adaptive radix tree | `EngineART, NormalRadixNode, false` | Adapts branching nodes to their fanout. The ART implementation determines its own node layout. |
+
+The checkout's engine matrix reports failures for certain binary-trie and lock-free combinations, including exact membership and fallback after removal. The example uses the standard compressed engine.
+
+## Operations
+
+| Operation | Public API |
+| --- | --- |
+| Metadata | `NewMetadata(value)` and `WithAttribute(key, value)`. |
+| Insert | `Insert(*net.IPNet, Metadata) error`. |
+| Lookup | `Lookup(net.IP) *Metadata` returns the most specific matching prefix's value or `nil`. |
+| Exact membership | `Contains(*net.IPNet) bool` takes a CIDR. A covering entry does not establish exact membership. |
+| Remove | `Remove(*net.IPNet) *Metadata` returns the removed entry or `nil`. |
+| Inspect | `Size() int` and `Stats() *EngineStats`. |
+
+Parse prefixes with `net.ParseCIDR` and check errors. Parse addresses with `net.ParseIP` and reject `nil` before calling the matcher. IPv4 and IPv6 use different address widths. For instance, `192.0.2.150` matches a stored `192.0.2.128/25` ahead of `192.0.2.0/24`. The narrower match applies only to addresses it covers.
+
+## Runnable example
+
+Save the file as `main.go` in a new Go module. Set the replacement path to the pinned RadixIP checkout.
+
+```bash
+go mod init example.com/radixip-quickstart
+go mod edit -require=github.com/Mwangi-Derrick/radixip/lib/go/engine@v0.0.0
+go mod edit -replace=github.com/Mwangi-Derrick/radixip/lib/go/engine=/path/to/radixip/lib/go/engine
+go mod tidy
+go run .
+```
+
+The docs checker prepares dependencies and runs this file against a sibling checkout.
+
+```go {"source": "radixip/engine.go", "label": "engine.go"}
+```

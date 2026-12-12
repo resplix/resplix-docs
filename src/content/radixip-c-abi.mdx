@@ -1,0 +1,40 @@
+---
+{
+  "id": "radixip-c-abi",
+  "slug": "radixip-c-abi",
+  "title": "RadixIP: C and C++ ABI",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Use the native engine and IP-only policy APIs with their matching headers.",
+  "order": 112,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-bindings",
+    "radixip-policy"
+  ]
+}
+---
+
+## Headers and ownership
+
+Use `radixip.h` and the engine library. Pair headers and binaries from the [same release](https://github.com/Mwangi-Derrick/radixip/releases/tag/c-lib-v1.3.1).
+
+| Engine operation | ABI |
+| --- | --- |
+| Create and free | `radix_engine_new()` returns an opaque handle. Call `radix_engine_free(handle)` when done. |
+| Insert | `radix_engine_insert(handle, subnet, metadata)` takes CIDR and JSON C strings. Zero signals success. |
+| Match | `radix_engine_match(handle, ip)` returns an allocated JSON string or null. Release an owned result with `radix_engine_free_string`. |
+| Check IP coverage | `radix_engine_contains(handle, ip)` returns whether any prefix covers the supplied address. |
+| Remove or clear | `radix_engine_remove(handle, subnet)` returns zero on removal. `radix_engine_clear(handle)` removes all prefixes. |
+| Inspect | `radix_engine_size(handle)` counts entries. `radix_engine_version()` returns a borrowed version string. |
+
+The C++ `RadixEngine.hpp` wrapper manages the engine handle.
+
+The separate `radixip_policy.h` header passes an opaque handle from `radix_policy_new_from_yaml` to `radix_policy_check` and `radix_policy_free`. For family 4 use the first four bytes of the 16-byte array. For family 6 use all 16. Check the function return value before reading `RadixPolicyResult`. Decisions are allow, block, limit, and bad request. The ABI accepts an IP and has no method/path parameter. Use a native language request binding for route-specific policy.
+
+## Runnable C file
+
+With the matching SDK headers and libraries staged in `include/` and `lib/`, compile with `cc -Iinclude policy.c -Llib -lradixip_policy_ffi -o policy`. Put the library on your platform's runtime loader path and copy `policy.yaml` from the [HTTP guide](/docs/radixip-http#shared-policy) before running. The header declares C linkage under C++.
+
+```c {"source": "radixip/policy.c", "label": "policy.c"}
+```

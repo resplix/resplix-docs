@@ -1,0 +1,59 @@
+---
+{
+  "id": "storefront-quickstart",
+  "title": "Storefront: Quickstart",
+  "slug": "storefront/quick-start",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Store and read an object using the local provider.",
+  "readTime": "5 min read",
+  "badge": "Tutorial",
+  "badgeVariant": "success",
+  "githubRepo": "https://github.com/resplix/storefront",
+  "license": "Apache-2.0",
+  "relatedPages": [
+    "storefront-path-schema",
+    "storefront-lifecycle"
+  ],
+  "order": 30,
+  "aliases": [
+    "/storefront/quick-start"
+  ]
+}
+---
+
+## Initialize a storage client [#step-1-init]
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+
+Use the local provider without cloud credentials. Each example creates a temporary directory, stores and reads an object, checks metadata, and deletes it.
+
+### Go
+
+Save the file as `main.go` in a new Go module. Set the replacement path to the pinned Storefront checkout.
+
+```bash
+go mod init example.com/storefront-quickstart
+go mod edit -require=github.com/resplix/storefront/go@v0.0.0
+go mod edit -replace=github.com/resplix/storefront/go=/path/to/storefront/go
+go mod tidy
+go run .
+```
+
+```go {"source": "storefront/local.go", "label": "local.go"}
+```
+
+### Rust
+
+Save the file as `src/main.rs` in an edition 2021 Cargo project. Add the dependencies below and run `cargo run`.
+
+```toml
+[dependencies]
+storefront-rs = { path = "/path/to/storefront/rust/storefront-rs" }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+```rust {"source": "storefront/local.rs", "label": "local.rs"}
+```

@@ -1,0 +1,40 @@
+---
+{
+  "id": "deployment-guide",
+  "title": "Deployment & Subdomain Setup",
+  "slug": "deployment",
+  "category": "deployment",
+  "categoryLabel": "Deployment",
+  "summary": "Build and deploy the Vite documentation on Cloudflare Pages.",
+  "readTime": "4 min read",
+  "badge": "Ops Guide",
+  "badgeVariant": "info",
+  "githubRepo": "https://github.com/resplix/resplix-docs",
+  "license": "Apache-2.0",
+  "relatedPages": [
+    "overview",
+    "storefront-overview",
+    "radixip-overview"
+  ],
+  "order": 200,
+  "aliases": [
+    "/deployment"
+  ]
+}
+---
+
+## Deploy to Cloudflare Pages [#cloudflare-deployment]
+
+Install the npm dependencies and run `npm run build`. Point the Pages build output at `dist`. The site uses the Pages single-page application fallback so deep links can load the client router. Do not add a root `404.html` while using that fallback.
+
+For a local production preview, run `npm run preview`. For a deployment to an existing project, run the following after authenticating Wrangler.
+
+```bash
+npx wrangler pages deploy dist --project-name=resplix-docs
+```
+
+Use the Pages project's **Custom domains** settings to attach `docs.resplix.com`. Preview a legacy route and a direct heading link before promoting a deployment. Requests served as static assets do not invoke a Worker or Pages Function.
+
+## Rendering choice
+
+The Vite build serves client-rendered documentation and browser-based search and simulations. Build-time prerendering can add complete initial HTML for crawlers and previews while retaining static asset delivery. Request-time SSR would introduce Worker request and CPU usage. See [Cloudflare Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/) and [routing behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/).

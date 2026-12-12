@@ -1,0 +1,34 @@
+---
+{
+  "id": "radixip-grpc-server",
+  "slug": "radixip-grpc-server",
+  "title": "RadixIP: gRPC server interceptors",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Apply request policy in Go gRPC or Rust Tonic servers.",
+  "order": 109,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-grpc-client",
+    "radixip-kubernetes"
+  ]
+}
+---
+
+## Intercept an existing service
+
+Supply [the shared policy file](/docs/radixip-http#shared-policy). gRPC status handling includes `ResourceExhausted` for a limit and `PermissionDenied` for blocked peers. Use the request-aware Rust Tower layer when rules need the full RPC path. The metadata-only Tonic interceptor and the Tower layer are alternative integration points. Install one policy hook per request path.
+
+## Go unary and streaming interceptors
+
+Go checkout baseline: [`f72ba70aa1b0`](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+
+```go {"source": "radixip/grpc-server.go", "label": "grpc-server.go"}
+```
+
+## Tonic service layer
+
+Use the Rust adapter checkout with Tonic and `tonic-health` 0.11. This server exposes the standard gRPC health service. Use it as a wiring example for the generated application services.
+
+```rust {"source": "radixip/tonic.rs", "label": "tonic.rs"}
+```

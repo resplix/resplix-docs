@@ -1,0 +1,39 @@
+---
+{
+  "id": "pgstream-overview",
+  "slug": "pg-stream",
+  "title": "PostgreSQL",
+  "category": "database-connectors",
+  "categoryLabel": "Database connectors",
+  "summary": "Stream PostgreSQL base backups and physical WAL, and verify direct migrations.",
+  "readTime": "4 min read",
+  "githubRepo": "https://github.com/resplix/pg-stream",
+  "relatedPages": [
+    "backup-recovery"
+  ],
+  "order": 120,
+  "aliases": [
+    "/pg-stream",
+    "/database-connectors"
+  ]
+}
+---
+
+[Open the interactive simulation](/playgrounds/postgresql).
+
+## Local migration [#quickstart]
+
+Run the disposable source and target from the repository. The recovery campaign uses the repository’s own TCP proxy fixture.
+
+```bash {"label":"Terminal"}
+make db-start
+make dataset
+make build-rust
+make migrate-rust
+make verify-rust
+make test-recovery
+```
+
+## Physical backup and WAL [#physical]
+
+Use backup-stream for base backup capture, backup-transfer for an existing archive, and wal-stream for physical WAL. Keep the source cluster identity, timeline, and LSN alongside the artifact. Verify the restored PostgreSQL instance before directing applications to it.

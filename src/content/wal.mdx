@@ -1,0 +1,31 @@
+---
+{
+  "id": "wal",
+  "slug": "wal",
+  "title": "Write-ahead log",
+  "category": "reliability",
+  "categoryLabel": "Reliability",
+  "summary": "Embed durable records and checkpoints in Rust or Go applications.",
+  "readTime": "2 min read",
+  "githubRepo": "https://github.com/resplix/wal-rs",
+  "relatedPages": [
+    "backup-recovery"
+  ],
+  "order": 170,
+  "aliases": [
+    "/wal"
+  ]
+}
+---
+
+## Rust [#rust]
+
+Use wal-rs for binary records and durable checkpoints. Preserve the state directory across process restarts and acknowledge application progress after the durability boundary.
+
+```bash {"label":"Cargo"}
+cargo add resplix-wal-rs
+```
+
+## Go [#go]
+
+The wal-go repository provides the Go implementation. Use the import path declared in its go.mod and follow its recovery API for Go control-plane tools.

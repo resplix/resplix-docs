@@ -1,0 +1,37 @@
+---
+{
+  "id": "storefront-path-schema",
+  "title": "Storefront: Deterministic Path Schema",
+  "slug": "storefront/path-schema",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Specification of the multi-tenant, UTC-partitioned deterministic storage schema.",
+  "readTime": "4 min read",
+  "badge": "Spec",
+  "badgeVariant": "info",
+  "githubRepo": "https://github.com/resplix/storefront",
+  "license": "Apache-2.0",
+  "relatedPages": [
+    "storefront-lifecycle",
+    "storefront-overview"
+  ],
+  "order": 40,
+  "aliases": [
+    "/storefront/path-schema"
+  ]
+}
+---
+
+[Open the path simulation](/playgrounds/storefront).
+
+## The path hierarchy [#schema-breakdown]
+
+The default key is `user-id/category/YYYY-MM/uuid.ext`. The client configuration selects the bucket or container separately. Call the path resolver once when creating an object and persist the resulting key for future reads. The default resolver generates a new UUID, so calling it again is unsuitable for finding an existing object.
+
+### Structural components
+
+The month is UTC. The optional suffix comes from the filename. For a consistent key across retries, reuse the first generated path. Use a custom resolver when you need application-defined IDs or another hierarchy.
+
+## Custom categories [#custom-categories]
+
+In Go, pass a `storage.Category` or register a name with `storage.RegisterCategory(name)` at startup. In Rust, use the public `Category` and path resolver types for the pinned client. See the [Go](/docs/storefront-go) and [Rust](/docs/storefront-rust) references for construction.

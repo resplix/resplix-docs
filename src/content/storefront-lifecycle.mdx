@@ -1,0 +1,39 @@
+---
+{
+  "id": "storefront-lifecycle",
+  "title": "Storefront: Lifecycle & Tier Routing",
+  "slug": "storefront/lifecycle",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Automate tier transitions between Hot (Standard), Warm (Infrequent Access), and Cold (Archive/Glacier) storage tiers.",
+  "readTime": "4 min read",
+  "badge": "Enterprise",
+  "badgeVariant": "warning",
+  "githubRepo": "https://github.com/resplix/storefront",
+  "license": "Apache-2.0",
+  "relatedPages": [
+    "storefront-overview",
+    "storefront-path-schema"
+  ],
+  "order": 50,
+  "aliases": [
+    "/storefront/lifecycle"
+  ]
+}
+---
+
+## Object tiering [#tier-management]
+
+Inventory objects using `List` or `list` and inspect each candidate with `Stat` or `stat`. An application scheduler decides which objects meet an age, retention, or size policy. In the checked-out Rust client, `apply_policies` returns an unsupported-provider error. Invoke the lifecycle operations from application code.
+
+## Native and managed transitions
+
+Native tiering asks the provider to change its storage tier. Use the provider flags and interpret tier names in the selected backend. In the Go and Rust lifecycle utilities, a configured destination bucket selects the managed copy/delete path. `TierRouting` maps warm, cold, and archive to buckets. Keep records of the source and destination keys and any selected object version.
+
+For a verified move, copy the object first. Stat the destination through a client configured for that bucket and confirm size and an application checksum or immutable object identity where available. The returned SDK copy status alone does not establish content integrity. Delete the source only after verification. If copy or verification fails, retain the source. If deletion fails, both copies can remain and a later attempt should reverify the destination before retrying deletion. The built-in managed transition does not add a separate destination verification step.
+
+## Restore
+
+The lifecycle service uses native restore when the adapter reports support. A native provider can report a pending state while bytes are rehydrated. Otherwise the managed path copies the object from the configured tier bucket into the hot bucket. Confirm availability with stat or read before handing the restored object to a consumer. The [runnable Go example](/docs/storefront-transfers#runnable-multipart-and-ranges) demonstrates an application-managed move, a failed destination copy, and a copy-back.
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.

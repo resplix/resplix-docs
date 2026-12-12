@@ -1,41 +1,38 @@
+import type { ComponentType } from 'react';
+
 export type DocCategory = 'storefront' | 'radixip' | 'database-connectors' | 'overview' | 'deployment' | 'reliability';
 
-export type SupportedLanguage = 'go' | 'rust' | 'node' | 'python' | 'dart' | 'zig' | 'cabi' | 'yaml' | 'bash' | 'sql';
-
 export interface CodeSnippet {
-  language: SupportedLanguage;
+  language: string;
   label: string;
   code: string;
-  filename?: string;
 }
 
-export interface DocSection {
+export interface DocHeading {
   id: string;
   title: string;
-  content: string;
-  codeSnippets?: CodeSnippet[];
-  subsections?: {
-    id: string;
-    title: string;
-    content: string;
-    codeSnippets?: CodeSnippet[];
-  }[];
+  depth: number;
+  text: string;
 }
 
 export interface DocPage {
   id: string;
   title: string;
   slug: string;
+  path: string;
+  aliases: string[];
   category: DocCategory;
   categoryLabel: string;
   summary: string;
-  readTime: string;
+  order: number;
+  readTime?: string;
   badge?: string;
-  badgeVariant?: 'default' | 'success' | 'warning' | 'info' | 'purple';
   githubRepo?: string;
   license?: string;
-  sections: DocSection[];
-  relatedPages?: string[];
+  headings: DocHeading[];
+  text: string;
+  relatedPages: string[];
+  Body: ComponentType<{ components?: Record<string, ComponentType<any>> }>;
 }
 
 export interface SearchResult {
@@ -46,13 +43,4 @@ export interface SearchResult {
   sectionId?: string;
   sectionTitle?: string;
   snippet: string;
-}
-
-export interface BenchmarkData {
-  name: string;
-  latencyNs: number;
-  allocations: number;
-  throughputMops: number;
-  memoryMb: number;
-  description: string;
 }

@@ -1,0 +1,64 @@
+---
+{
+  "id": "storefront-providers",
+  "slug": "storefront-providers",
+  "title": "Storefront: Providers and capabilities",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Configure an endpoint and credentials, then check the client capability flags.",
+  "order": 43,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-rust",
+    "storefront-go",
+    "storefront-transfers"
+  ]
+}
+---
+
+Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+
+## Configuration recipes
+
+Set the bucket or container in the client config. Fetch access keys from the application's secret store.
+
+| Backend | Endpoint and credentials |
+| --- | --- |
+| Local | Set `base_path`. The backend stores objects under the selected bucket directory. |
+| AWS S3 | Set the bucket's region and supply `access_key` and `secret_key` for the client configuration in this checkout. Omit the endpoint for the SDK's default endpoint. |
+| MinIO | Set an explicit endpoint such as `http://127.0.0.1:9000`, region, and S3 access keys. Use path-style addressing for a local endpoint. |
+| Cloudflare R2 | Supply `account_id`, S3 access keys, and the matching jurisdiction option where applicable. The account endpoint is `https://ACCOUNT_ID.r2.cloudflarestorage.com` for the default jurisdiction. |
+| GCS interoperability | Select `gcs` and provide the XML API HMAC access and secret keys. The default endpoint is `https://storage.googleapis.com`. |
+| Native GCS | Use Rust `GcsBackend::GoogleNative` or Go `WithGCSNative(true)`. Go client validation requires `credentials_file`. Rust supports a credentials file or its native credential discovery path, with optional `project_id`. |
+| Azure Blob | Use the account name, an optional connection string and endpoint, and a container name. Native tiering and rehydration depend on the account and object tier. |
+| DigitalOcean Spaces | Set region and S3 access keys. The default region in Go is `nyc3`. Set a compatible regional endpoint if overriding the preset. |
+| Wasabi | Set region and S3 access keys. The default region in Go is `us-east-1`. |
+| Backblaze B2 | Supply the account's S3 endpoint as `endpoint` or `s3_endpoint` and use an S3-compatible application key. |
+| Dropbox | Set the OAuth `token`. |
+| OneDrive | Set `access_token` and the optional drive ID. |
+| Google Drive | The Go config validates `oauth_access_token`, while provider construction reads `access_token` in this checkout. Supply both keys with the same token or construct the provider directly. |
+
+## Capability matrix
+
+These are adapter flags in the pinned checkout. Cloud behavior depends on provider permissions and settings. All listed adapters report list, stat, and delete. Check the live client before choosing a copy or lifecycle path. Entries are Go / Rust where they differ.
+
+| Backend | Copy | Native tier / restore | Presign | Explicit multipart | Single range |
+| --- | --- | --- | --- | --- | --- |
+| AWS S3 | Yes | Yes / yes | Yes | Yes | Yes |
+| R2, GCS XML/HMAC, Spaces, Wasabi, MinIO, B2 | Yes | No / no | Yes | Yes | Yes |
+| Native GCS | Yes | Yes / no | Go flag on / Rust flag off | Yes | Go flag off / Rust flag on |
+| Azure Blob | Yes | Yes / yes | No | No | No |
+| Local | Yes | No / no | No | Yes | Yes |
+| Drive | No / yes | No / no | No | No | No |
+| Dropbox | Go yes | No / no | Go yes | No | No |
+| OneDrive | No / yes | No / no | Go yes / Rust no | No | No |
+
+The Go native GCS signed-URL helper sets a V4 expiration limit of seven days, but this checkout passes no signing identity or signer to the SDK. Treat that capability flag as unverified and use the interoperability path where it meets your needs. Rust consumer providers require the corresponding `drive`, `dropbox`, or `onedrive` feature. A Rust consumer provider can participate in fan-out through a streaming adapter even when its native multipart flag is off.
+
+## Multipart limits
+
+- AWS S3 accepts at most 10,000 parts. Use parts of 5 MiB to 5 GiB, with the final part allowed to be smaller. [Amazon S3 multipart limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html)
+- Cloudflare R2 accepts up to 10,000 parts and requires matching sizes for the nonfinal parts. The object limit for multipart uploads is 5 TiB. [Cloudflare R2 multipart rules](https://developers.cloudflare.com/r2/objects/upload-objects/#multipart-upload-details)
+- Native GCS limits an individual compose request to 32 sources. The Go and Rust adapters compose larger sets in groups. GCS also applies its 5 TiB object size limit. [Cloud Storage composition quotas](https://docs.cloud.google.com/storage/quotas)
+
+See the [transfer reference](/docs/storefront-transfers#s3-byte-ranges) for ranged and multi-range reads.

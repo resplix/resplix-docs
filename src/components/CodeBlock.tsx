@@ -47,7 +47,6 @@ export function CodeBlock({ snippets }: CodeBlockProps) {
             snippets.map((snip, index) => (
               <button
                 key={index}
-                id={`tab-${snip.language}-${index}`}
                 onClick={() => setActiveTab(index)}
                 className={`px-2.5 py-1 rounded transition-all text-xs font-medium ${
                   activeTab === index
@@ -67,7 +66,6 @@ export function CodeBlock({ snippets }: CodeBlockProps) {
         </div>
 
         <button
-          id="copy-code-btn"
           onClick={handleCopy}
           className="flex items-center gap-1.5 px-2 py-1 rounded text-neutral-400 hover:text-white hover:bg-[#252e3d] transition-colors text-xs"
           title="Copy to clipboard"

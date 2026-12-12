@@ -142,3 +142,63 @@
   background: rgba(150, 150, 150, 0.4);
 }
 
+
+@layer components {
+  .docs-content {
+    @apply text-sm leading-7 text-foreground;
+  }
+
+  .docs-content :where(h2, h3, h4, h5, h6)[id] {
+    @apply scroll-mt-24 mt-8 mb-3;
+  }
+
+  .docs-content h2[id] {
+    @apply border-b border-border pb-2 text-2xl font-semibold;
+  }
+
+  .docs-content :where(h3, h4, h5, h6)[id] {
+    @apply text-lg font-semibold;
+  }
+
+  .docs-content :where(p, ul, ol, table, blockquote) {
+    @apply mb-4;
+  }
+
+  .docs-content :where(p, li, td) > code {
+    @apply rounded bg-muted px-1 py-0.5 text-xs;
+  }
+
+  .docs-content ul {
+    @apply list-disc pl-6;
+  }
+
+  .docs-content ol {
+    @apply list-decimal pl-6;
+  }
+
+  .docs-content a {
+    @apply underline underline-offset-2;
+  }
+
+  .docs-content table {
+    @apply w-full border-collapse;
+  }
+
+  .docs-content :where(th, td) {
+    @apply border border-border px-3 py-2 text-left;
+  }
+
+  .docs-content blockquote {
+    @apply border-l-2 border-border pl-4;
+  }
+}
+
+@layer components {
+  .docs-home > ul {
+    @apply grid list-none gap-3 pl-0 sm:grid-cols-2;
+  }
+
+  .docs-home > ul a {
+    @apply block rounded-lg border border-border bg-card px-4 py-3 font-semibold no-underline hover:border-current;
+  }
+}

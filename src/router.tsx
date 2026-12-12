@@ -5,13 +5,11 @@ import {
   createRouter,
   Outlet,
   useNavigate,
-  useParams,
   useRouterState,
-  Link,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
-import { DOC_PAGES } from './data/docsData';
-import { DocCategory, DocPage } from './types';
+import { DOC_PAGES, getPageById, getPageByPath } from './content';
+import { DocCategory } from './types';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { DocView } from './components/DocView';
@@ -59,49 +57,26 @@ function RootLayout() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Determine current active page based on pathname
-  const currentPath = routerState.location.pathname;
-  let activePageId = 'overview';
-  
-  if (currentPath === '/' || currentPath === '') {
-    activePageId = 'overview';
-  } else {
-    // Check if path matches /docs/:id or /:id
-    const cleaned = currentPath.replace(/^\/docs\//, '').replace(/^\//, '');
-    const matched = DOC_PAGES.find(
-      (p) => p.id === cleaned || p.slug === cleaned || p.id === `docs/${cleaned}`
-    );
-    if (matched) {
-      activePageId = matched.id;
-    } else {
-      // Check category shortcuts
-      if (cleaned === 'storefront') activePageId = 'storefront-overview';
-      else if (cleaned === 'radixip') activePageId = 'radixip-overview';
-      else if (cleaned === 'database-connectors' || cleaned === 'pg-stream') activePageId = 'pgstream-overview';
-      else if (cleaned === 'deployment') activePageId = 'deployment-guide';
-      else if (cleaned === 'benchmarks') activePageId = 'radixip-benchmarks';
-      else {
-        const partial = DOC_PAGES.find((p) => p.id.includes(cleaned) || p.slug.includes(cleaned));
-        if (partial) activePageId = partial.id;
-      }
-    }
-  }
+  const { pathname, hash } = routerState.location;
+  const activePage = getPageByPath(pathname);
+  const activeCategory = activePage?.category ?? 'overview';
 
-  const activePage = DOC_PAGES.find((p) => p.id === activePageId) || DOC_PAGES[0];
-  const activeCategory = activePage.category;
+  useEffect(() => {
+    document.title = activePage?.title ?? 'Page unavailable | Resplix';
+    if (!hash) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [activePage, hash]);
 
-  const handleSelectCategory = (cat: DocCategory) => {
-    const firstPageInCat = DOC_PAGES.find((p) => p.category === cat);
-    if (firstPageInCat) {
-      navigate({ to: `/docs/${firstPageInCat.id}` });
-    }
+  const handleSelectPage = (id: string, heading?: string) => {
+    const page = getPageById(id);
+    if (page) navigate({ to: '/$', params: { _splat: page.path.slice(1) }, hash: heading });
     setIsMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectPage = (pageId: string) => {
-    navigate({ to: `/docs/${pageId}` });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleSelectCategory = (category: DocCategory) => {
+    const page = DOC_PAGES.find((entry) => entry.category === category);
+    if (page) handleSelectPage(page.id);
   };
 
   return (
@@ -124,10 +99,8 @@ function RootLayout() {
         {/* Left Sidebar */}
         <Sidebar
           pages={DOC_PAGES}
-          activePageId={activePageId}
-          onSelectPage={handleSelectPage}
+          activePageId={activePage?.id ?? ''}
           activeCategory={activeCategory}
-          onSelectCategory={handleSelectCategory}
           isMobileMenuOpen={isMobileMenuOpen}
           setIsMobileMenuOpen={setIsMobileMenuOpen}
         />
@@ -138,7 +111,7 @@ function RootLayout() {
         </main>
 
         {/* Right Table of Contents */}
-        {activePage.id !== 'overview' && <TableOfContents page={activePage} />}
+        {activePage && activePage.id !== 'overview' && activePage.headings.length > 0 && <TableOfContents page={activePage} />}
       </div>
 
       {/* Global Search Modal */}
@@ -153,7 +126,7 @@ function RootLayout() {
       <Footer />
 
       {/* TanStack Router Devtools (toggleable in dev) */}
-      {process.env.NODE_ENV !== 'production' && (
+      {import.meta.env.DEV && (
         <TanStackRouterDevtools position="bottom-right" initialIsOpen={false} />
       )}
     </div>
@@ -165,123 +138,28 @@ const rootRoute = createRootRoute({
   component: RootLayout,
 });
 
-// Index Route (Overview)
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: () => {
-    const navigate = useNavigate();
-    const overviewPage = DOC_PAGES.find((p) => p.id === 'overview') || DOC_PAGES[0];
-    return (
-      <DocView
-        page={overviewPage}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
+function PageRoute() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const page = getPageByPath(pathname);
+  if (!page) {
+    return <div className="p-8"><h1>Page unavailable</h1><p><a href="/">Browse the documentation</a></p></div>;
+  }
+  return (
+    <DocView page={page} allPages={DOC_PAGES} onSelectPage={(id) => {
+      const next = getPageById(id);
+      if (next) navigate({ to: '/$', params: { _splat: next.path.slice(1) } });
+    }} />
+  );
+}
 
-// Dynamic Docs Route
-const docPageRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/docs/$pageId',
-  component: () => {
-    const { pageId } = useParams({ from: '/docs/$pageId' });
-    const navigate = useNavigate();
-    const page = DOC_PAGES.find((p) => p.id === pageId) || DOC_PAGES[0];
-
-    return (
-      <DocView
-        page={page}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
-
-// Category Route: Storefront
-const storefrontRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/storefront',
-  component: () => {
-    const navigate = useNavigate();
-    const page = DOC_PAGES.find((p) => p.id === 'storefront-overview') || DOC_PAGES[0];
-    return (
-      <DocView
-        page={page}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
-
-// Category Route: RadixIP
-const radixipRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/radixip',
-  component: () => {
-    const navigate = useNavigate();
-    const page = DOC_PAGES.find((p) => p.id === 'radixip-overview') || DOC_PAGES[0];
-    return (
-      <DocView
-        page={page}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
-
-// Category Route: pg-stream / database connectors
-const pgstreamRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/pg-stream',
-  component: () => {
-    const navigate = useNavigate();
-    const page = DOC_PAGES.find((p) => p.id === 'pgstream-overview') || DOC_PAGES[0];
-    return (
-      <DocView
-        page={page}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
-
-// Benchmarks Route
-const benchmarksRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/benchmarks',
-  component: () => {
-    const navigate = useNavigate();
-    const page = DOC_PAGES.find((p) => p.id === 'radixip-benchmarks') || DOC_PAGES[0];
-    return (
-      <DocView
-        page={page}
-        allPages={DOC_PAGES}
-        onSelectPage={(id) => navigate({ to: `/docs/${id}` })}
-      />
-    );
-  },
-});
-
-// Create and Export Route Tree & Router
-const routeTree = rootRoute.addChildren([
-  indexRoute,
-  docPageRoute,
-  storefrontRoute,
-  radixipRoute,
-  pgstreamRoute,
-  benchmarksRoute,
-]);
+const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: PageRoute });
+const contentRoute = createRoute({ getParentRoute: () => rootRoute, path: '$', component: PageRoute });
 
 export const router = createRouter({
-  routeTree,
+  routeTree: rootRoute.addChildren([indexRoute, contentRoute]),
   defaultPreload: 'intent',
+  scrollRestoration: true,
 });
 
 // Register router type for strict type safety

@@ -1,0 +1,24 @@
+---
+{
+  "id": "storefront-zig",
+  "slug": "storefront-zig",
+  "title": "Storefront: Zig binding",
+  "category": "storefront",
+  "categoryLabel": "Storefront",
+  "summary": "Build or load the Zig binding and use the operations it exposes.",
+  "order": 50,
+  "githubRepo": "https://github.com/resplix/storefront",
+  "relatedPages": [
+    "storefront-installation",
+    "storefront-rust"
+  ]
+}
+---
+
+## Version and source
+
+The component release tag is [`cabi@v1.0.0`](https://github.com/resplix/storefront/tree/cabi@v1.0.0). The operation reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2/bindings/cabi); use a matched native library and wrapper from one revision.
+
+## Operations and setup
+
+Build the C ABI crate, expose `storefront.h` on Zig's include path, and link the matching native library. The wrapper's `Client.init` and `initWithParams` create the handle. Call `deinit` to release it. The wrapper exposes upload, buffered download, delete, exists, presign, path helpers, and a compiled-provider bitmask. Free downloaded bytes with the same allocator passed to `download`. Use the native string free helper on owned native results.

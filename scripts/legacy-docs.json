@@ -1,0 +1,211 @@
+{
+  "overview": {
+    "paths": [
+      "/docs/overview",
+      "/overview",
+      "/"
+    ],
+    "anchors": []
+  },
+  "storefront-overview": {
+    "paths": [
+      "/docs/storefront-overview",
+      "/storefront"
+    ],
+    "anchors": [
+      "why-storefront",
+      "supported-providers"
+    ]
+  },
+  "storefront-installation": {
+    "paths": [
+      "/docs/storefront-installation",
+      "/storefront/installation"
+    ],
+    "anchors": [
+      "binding-quickstarts",
+      "dart",
+      "package-managers"
+    ]
+  },
+  "storefront-quickstart": {
+    "paths": [
+      "/docs/storefront-quickstart",
+      "/storefront/quick-start"
+    ],
+    "anchors": [
+      "step-1-init"
+    ]
+  },
+  "storefront-path-schema": {
+    "paths": [
+      "/docs/storefront-path-schema",
+      "/storefront/path-schema"
+    ],
+    "anchors": [
+      "schema-breakdown",
+      "custom-categories"
+    ]
+  },
+  "storefront-lifecycle": {
+    "paths": [
+      "/docs/storefront-lifecycle",
+      "/storefront/lifecycle"
+    ],
+    "anchors": [
+      "tier-management"
+    ]
+  },
+  "radixip-overview": {
+    "paths": [
+      "/docs/radixip-overview",
+      "/radixip"
+    ],
+    "anchors": [
+      "radixip-intro",
+      "radixip-benchmarks-preview"
+    ]
+  },
+  "radixip-quickstart": {
+    "paths": [
+      "/docs/radixip-quickstart",
+      "/radixip/quick-start"
+    ],
+    "anchors": [
+      "radixip-code-examples"
+    ]
+  },
+  "radixip-architecture": {
+    "paths": [
+      "/docs/radixip-architecture",
+      "/radixip/architecture"
+    ],
+    "anchors": [
+      "memory-layout"
+    ]
+  },
+  "radixip-benchmarks": {
+    "paths": [
+      "/docs/radixip-benchmarks",
+      "/radixip/benchmarks",
+      "/benchmarks"
+    ],
+    "anchors": [
+      "benchmark-tables"
+    ]
+  },
+  "radixip-distributed": {
+    "paths": [
+      "/docs/radixip-distributed",
+      "/radixip/distributed"
+    ],
+    "anchors": [
+      "configure",
+      "modes",
+      "failover"
+    ]
+  },
+  "radixip-bindings": {
+    "paths": [
+      "/docs/radixip-bindings",
+      "/radixip/bindings"
+    ],
+    "anchors": [
+      "install-bindings",
+      "configure-policy",
+      "c-policy",
+      "policy-requests"
+    ]
+  },
+  "pgstream-overview": {
+    "paths": [
+      "/docs/pgstream-overview",
+      "/pg-stream",
+      "/database-connectors"
+    ],
+    "anchors": [
+      "quickstart",
+      "physical"
+    ]
+  },
+  "mongo-stream": {
+    "paths": [
+      "/docs/mongo-stream",
+      "/mongo-stream"
+    ],
+    "anchors": [
+      "quickstart",
+      "recovery"
+    ]
+  },
+  "mysql-stream": {
+    "paths": [
+      "/docs/mysql-stream",
+      "/mysql-stream"
+    ],
+    "anchors": [
+      "quickstart",
+      "cutover"
+    ]
+  },
+  "cassandra-stream": {
+    "paths": [
+      "/docs/cassandra-stream",
+      "/cassandra-stream"
+    ],
+    "anchors": [
+      "backup",
+      "relay",
+      "restore"
+    ]
+  },
+  "sentinel-io": {
+    "paths": [
+      "/docs/sentinel-io",
+      "/sentinel-io"
+    ],
+    "anchors": [
+      "install",
+      "integration"
+    ]
+  },
+  "wal": {
+    "paths": [
+      "/docs/wal",
+      "/wal"
+    ],
+    "anchors": [
+      "rust",
+      "go"
+    ]
+  },
+  "backup-recovery": {
+    "paths": [
+      "/docs/backup-recovery",
+      "/backup-recovery"
+    ],
+    "anchors": [
+      "transport",
+      "checkpoint",
+      "activation"
+    ]
+  },
+  "fault-harness": {
+    "paths": [
+      "/docs/fault-harness",
+      "/fault-harness"
+    ],
+    "anchors": [
+      "rehearsal"
+    ]
+  },
+  "deployment-guide": {
+    "paths": [
+      "/docs/deployment-guide",
+      "/deployment"
+    ],
+    "anchors": [
+      "cloudflare-deployment"
+    ]
+  }
+}

@@ -12,35 +12,22 @@ export function TableOfContents({ page }: TableOfContentsProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      const headings = page.sections.map((s) => document.getElementById(s.id));
+      const headings = page.headings.map((s) => document.getElementById(s.id));
       const scrollPosition = window.scrollY + 100;
 
       for (let i = headings.length - 1; i >= 0; i--) {
         const el = headings[i];
         if (el && el.offsetTop <= scrollPosition) {
-          setActiveSectionId(page.sections[i].id);
+          setActiveSectionId(page.headings[i].id);
           break;
         }
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [page]);
-
-  const scrollToHeading = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
-  };
 
   const handleCopyPageLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -56,28 +43,15 @@ export function TableOfContents({ page }: TableOfContentsProps) {
             On this page
           </h4>
           <nav className="space-y-1.5 text-xs">
-            {page.sections.map((section) => (
-              <div key={section.id} className="space-y-1">
-                <button
-                  onClick={() => scrollToHeading(section.id)}
-                  className={`block w-full text-left truncate transition-colors ${
-                    activeSectionId === section.id
-                      ? 'text-[#111827] dark:text-white font-semibold'
-                      : 'text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-white'
-                  }`}
-                >
-                  {section.title}
-                </button>
-                {section.subsections?.map((sub) => (
-                  <button
-                    key={sub.id}
-                    onClick={() => scrollToHeading(sub.id)}
-                    className="block w-full text-left pl-3 truncate text-[11px] text-[#9ca3af] hover:text-[#111827] dark:hover:text-white transition-colors"
-                  >
-                    {sub.title}
-                  </button>
-                ))}
-              </div>
+            {page.headings.map((heading) => (
+              <a
+                key={heading.id}
+                href={`#${heading.id}`}
+                aria-current={activeSectionId === heading.id ? 'location' : undefined}
+                className={`block truncate hover:underline ${heading.depth > 2 ? 'pl-3 text-[11px]' : ''}`}
+              >
+                {heading.title}
+              </a>
             ))}
           </nav>
         </div>
@@ -85,7 +59,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
         {/* Quick Links / Community Actions */}
         <div className="pt-6 border-t border-[#e5e7eb] dark:border-[#1f2937] space-y-2.5 text-xs">
           <a
-            href={page.githubRepo || 'https://github.com/resplix'}
+            href={`https://github.com/resplix/resplix-docs/edit/main/src/content/${page.id}.mdx`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-[#4b5563] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white transition-colors"

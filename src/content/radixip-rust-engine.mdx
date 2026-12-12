@@ -1,0 +1,44 @@
+---
+{
+  "id": "radixip-rust-engine",
+  "slug": "radixip-rust-engine",
+  "title": "RadixIP: Rust engine API",
+  "category": "radixip",
+  "categoryLabel": "RadixIP",
+  "summary": "Use EngineWrapper and the RadixEngine trait for CIDR lookups.",
+  "order": 82,
+  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "relatedPages": [
+    "radixip-go-engine",
+    "radixip-policy"
+  ]
+}
+---
+
+## Construction and tree selection
+
+The package is `radixip_rs` and its Rust import is `radixip`. The example targets the [1.2.1 package source](https://github.com/Mwangi-Derrick/radixip/tree/rust-core-v1.2.1/lib/rust/engine). Add `radixip_rs = "=1.2.1"` to an edition 2021 Cargo project and save the file as `src/main.rs`.
+
+`EngineWrapper::new(variant, node_variant, compressed, num_shards)` chooses the backing implementation. Use `Some(1)` for a single shard or `None` for automatic sizing.
+
+| Tree | Example selection |
+| --- | --- |
+| Uncompressed trie | `EngineVariant::Standard, NodeVariant::NormalTrieNode, false, Some(1)` |
+| Patricia trie | `EngineVariant::Standard, NodeVariant::NormalRadixNode, true, Some(1)` |
+| Adaptive radix tree | `EngineVariant::ART, NodeVariant::NormalRadixNode, false, Some(1)`. ART controls its own nodes. |
+
+The binary trie traverses individual bits. Patricia compresses shared paths with only one child. ART uses nodes that change representation as the number of children grows. Each stores CIDR prefixes for longest-prefix matching. The high-level async `radixip::new(RadixConfig)` constructor can add configured caching or split-plane behavior.
+
+## Operations
+
+- `Metadata::new(value)` sets the payload and `with_attribute(key, value)` adds string metadata.
+- `insert(IpNetwork, Metadata)` returns a result. `lookup(&IpAddr)` returns `Option<Metadata>`.
+- `contains(&IpNetwork)` checks the exact CIDR. `remove(&IpNetwork)` returns the removed value when present.
+- `size()` counts prefixes and `stats()` returns `EngineStats`. Counters depend on the engine implementation.
+
+Use IPv4 prefix lengths from 0 through 32 and IPv6 from 0 through 128. Parse CIDR strings as `IpNetwork` and lookup addresses as `std::net::IpAddr`.
+
+## Runnable example
+
+```rust {"source": "radixip/engine.rs", "label": "engine.rs"}
+```
