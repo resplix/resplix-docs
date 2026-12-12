@@ -223,10 +223,10 @@ RadixIP packs nodes into a contiguous linear memory arena (64-byte aligned to fi
       {
         id: 'install-bindings',
         title: 'Install the binding',
-        content: 'Install the Python 3.12 wheel from PyPI, the Node package from npm, or the [C and C++ libraries from GitHub](https://github.com/Mwangi-Derrick/radixip/releases/tag/c-lib-v1.3.0). All three distributions support Linux and macOS on x86-64 and ARM64, and Windows on x86-64.',
+        content: 'Install the Python 3.12 wheel from PyPI, the Node package from npm, or the [C and C++ libraries from GitHub](https://github.com/Mwangi-Derrick/radixip/releases/tag/c-lib-v1.3.1). All three distributions support Linux and macOS on x86-64 and ARM64, and Windows on x86-64.',
         codeSnippets: [
-          { language: 'bash', label: 'Python', code: 'python3.12 -m pip install radixip==1.3.0' },
-          { language: 'bash', label: 'Node.js', code: 'npm install radixip@1.1.0' },
+          { language: 'bash', label: 'Python', code: 'python3.12 -m pip install radixip==1.3.1' },
+          { language: 'bash', label: 'Node.js', code: 'npm install radixip@1.1.1' },
         ],
       },
       {
