@@ -1,0 +1,12 @@
+redis:
+  enabled: false
+externalRedis:
+  url: redis://redis-primary.default.svc.cluster.local:6379/0
+sidecar:
+  flavor: go
+  config:
+    mountPath: /etc/radixip
+    configMap:
+      enabled: true
+sampleWorkload:
+  enabled: true
