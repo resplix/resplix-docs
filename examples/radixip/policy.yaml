@@ -1,0 +1,19 @@
+radixip:
+  middleware:
+    ip_source: remote-addr
+    trusted_proxies: []
+    responses:
+      blocked: 403
+      rate_limited: 429
+  blocklist:
+    enabled: false
+    sources: []
+  rate_limit:
+    enabled: true
+    algorithm: token_bucket
+    capacity: 2
+    refill_rate: 1
+    bucket_mode:
+      mode: ip
+  metrics:
+    enabled: false
