@@ -6,17 +6,19 @@ import { fileURLToPath } from 'node:url';
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const wasmPackage = path.join('lib', 'rust', 'wasm-playground', 'Cargo.toml');
-const candidates = [
-  process.env.RADIXIP_SOURCE,
-  path.resolve(docsRoot, '../radixip'),
-  path.resolve(docsRoot, 'sdk/radixip'),
-].filter(Boolean);
-let radixipRoot = candidates.find((candidate) => existsSync(path.join(candidate, wasmPackage)));
-
 const output = path.join(docsRoot, 'public', 'wasm');
+rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
-const wasmPack = spawnSync('wasm-pack', ['--version'], { stdio: 'ignore' });
-if (radixipRoot && wasmPack.status === 0) {
+
+if (process.env.RADIXIP_SOURCE) {
+  const radixipRoot = path.resolve(process.env.RADIXIP_SOURCE);
+  if (!existsSync(path.join(radixipRoot, wasmPackage))) {
+    throw new Error(`RADIXIP_SOURCE does not contain ${wasmPackage}: ${radixipRoot}`);
+  }
+  const wasmPack = spawnSync('wasm-pack', ['--version'], { stdio: 'ignore' });
+  if (wasmPack.status !== 0) {
+    throw new Error('RADIXIP_SOURCE was set but wasm-pack is unavailable');
+  }
   const build = spawnSync('wasm-pack', [
     'build', path.join(radixipRoot, 'lib/rust/wasm-playground'),
     '--target', 'web', '--out-dir', output, '--out-name', 'radixip_playground', '--release',
@@ -25,21 +27,27 @@ if (radixipRoot && wasmPack.status === 0) {
 } else {
   const version = process.env.RADIXIP_WASM_VERSION || '1.2.2';
   const temp = mkdtempSync(path.join(tmpdir(), 'radixip-wasm-package-'));
-  const pack = spawnSync('npm', ['pack', `radixip-wasm-playground@${version}`, '--pack-destination', temp], {
-    cwd: docsRoot,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-  if (pack.status !== 0) process.exit(pack.status ?? 1);
-  const archive = readdirSync(temp).find((filename) => filename.endsWith('.tgz'));
-  if (!archive) throw new Error('npm pack did not produce a WASM package archive');
-  const extract = spawnSync('tar', ['-xzf', path.join(temp, archive), '-C', temp], { stdio: 'inherit' });
-  if (extract.status !== 0) process.exit(extract.status ?? 1);
-  for (const filename of ['radixip_playground.js', 'radixip_playground_bg.wasm']) {
-    const asset = path.join(temp, 'package', filename);
-    if (!existsSync(asset)) throw new Error(`WASM package is missing ${filename}`);
-    copyFileSync(asset, path.join(output, filename));
+  try {
+    const pack = spawnSync('npm', ['pack', `radixip-wasm-playground@${version}`, '--pack-destination', temp], {
+      cwd: docsRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    if (pack.status !== 0) throw new Error(`npm pack failed for radixip-wasm-playground@${version}`);
+    const archive = readdirSync(temp).find((filename) => filename.endsWith('.tgz'));
+    if (!archive) throw new Error('npm pack did not produce a WASM package archive');
+    const extract = spawnSync('tar', ['-xzf', path.join(temp, archive), '-C', temp], { stdio: 'inherit' });
+    if (extract.status !== 0) throw new Error('Could not extract the RadixIP WASM npm package');
+    for (const filename of ['radixip_playground.js', 'radixip_playground_bg.wasm']) {
+      const asset = path.join(temp, 'package', filename);
+      if (!existsSync(asset)) throw new Error(`WASM package is missing ${filename}`);
+      copyFileSync(asset, path.join(output, filename));
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
   }
-  rmSync(temp, { recursive: true, force: true });
 }
-if (build.status !== 0) process.exit(build.status ?? 1);
+
+for (const filename of ['radixip_playground.js', 'radixip_playground_bg.wasm']) {
+  if (!existsSync(path.join(output, filename))) throw new Error(`WASM build is missing ${filename}`);
+}
