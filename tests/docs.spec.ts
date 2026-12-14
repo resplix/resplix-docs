@@ -1,4 +1,4 @@
-import { expect, test, devices } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test('desktop routes, search and heading links use the MDX index', async ({ page }) => {
   await page.goto('/radixip');
@@ -23,7 +23,8 @@ test('copy returns the saved quickstart file byte for byte', async ({ page, cont
     readFile(new URL('../examples/radixip/engine.go', import.meta.url), 'utf8'),
   );
   await expect(page.locator('pre code.language-go span[style*="color"]').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  await page.locator('pre code.language-go').first().locator('xpath=../../..')
+    .getByRole('button', { name: 'Copy', exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source);
 });
 
@@ -40,17 +41,30 @@ test('shell, environment, YAML and Rust fences have colored tokens', async ({ pa
 });
 
 test.describe('mobile', () => {
-  test.use({ ...devices['Pixel 7'] });
+  test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
 
-  test('navigation closes after selection and simulations have their own route', async ({ page }) => {
+  test('navigation closes after selection and the RadixIP WASM playground updates trie rules', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Toggle navigation' }).click();
     const navigation = page.getByRole('navigation', { name: 'Documentation' }).filter({ visible: true });
     await navigation.getByRole('link', { name: 'Lookup playground' }).click();
     await expect(page).toHaveURL(/\/playgrounds\/radixip$/);
-    await expect(page.getByText('This simulation runs in your browser with sample data.')).toBeVisible();
+    await expect(page.getByText(/Engine ready · 5 prefixes loaded/)).toBeVisible();
     await page.getByRole('button', { name: '2001:db8:42::1', exact: true }).click();
-    await expect(page.locator('output')).toHaveText('2001:db8:42::/48 → Block');
+    await expect(page.getByText('Longest match:').locator('strong')).toHaveText('2001:db8:42::/48');
+    await expect(page.getByText('Decision:').locator('strong')).toHaveText('Block');
+
+    await page.getByLabel('CIDR prefix').fill('198.51.100.128/25');
+    await page.getByLabel('Decision').selectOption('Allow');
+    await page.getByRole('button', { name: 'Add rule' }).click();
+    await page.getByLabel('Look up an IPv4 or IPv6 address').fill('198.51.100.200');
+    await page.getByRole('button', { name: 'Find longest match' }).click();
+    await expect(page.getByText('Longest match:').locator('strong')).toHaveText('198.51.100.128/25');
+    await expect(page.getByText('Decision:').locator('strong')).toHaveText('Allow');
+
+    await page.getByRole('button', { name: 'Remove 198.51.100.128/25' }).click();
+    await expect(page.getByText('Longest match:').locator('strong')).toHaveText('198.51.100.0/24');
+    await expect(page.getByText('Decision:').locator('strong')).toHaveText('Block');
     await expect(page.getByRole('button', { name: 'Toggle navigation' })).toHaveAttribute('aria-expanded', 'false');
   });
 });

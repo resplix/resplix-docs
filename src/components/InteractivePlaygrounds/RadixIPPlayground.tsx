@@ -14,6 +14,8 @@ type RadixIpWasmModule = {
   PlaygroundEngine: new () => RadixIpWasmEngine;
 };
 
+let wasmModulePromise: Promise<RadixIpWasmModule> | undefined;
+
 const starterRules: Rule[] = [
   { prefix: '192.0.2.0/24', decision: 'Allow' },
   { prefix: '192.0.2.128/25', decision: 'Rate limit' },
@@ -24,8 +26,12 @@ const starterRules: Rule[] = [
 const sampleAddresses = ['192.0.2.5', '192.0.2.150', '198.51.100.2', '2001:db8:42::1', '2001:db9::1'];
 
 async function loadEngine() {
-  const module = await import('../../generated/radixip-wasm/radixip_playground.js') as RadixIpWasmModule;
-  await module.default();
+  wasmModulePromise ??= import('../../generated/radixip-wasm/radixip_playground.js').then(async (loaded) => {
+    const module = loaded as RadixIpWasmModule;
+    await module.default();
+    return module;
+  });
+  const module = await wasmModulePromise;
   return new module.PlaygroundEngine();
 }
 
@@ -53,8 +59,10 @@ export function RadixIPPlayground() {
           setResult(JSON.parse(loaded.lookup('192.0.2.150')) as LookupResult);
         }
       })
-      .catch(() => {
-        if (active) setLoadError('The RadixIP WebAssembly module could not be loaded.');
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(`The RadixIP WebAssembly module could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+        }
       });
     return () => { active = false; };
   }, []);
