@@ -30,7 +30,7 @@ Native bindings expose a decision and retry seconds. Handle `allow`, `block`, `l
 | `blocklist` | `enabled` and `sources`. Adapters that accept an engine separately need it to supply blocklist state. |
 | `rate_limit` | `enabled`, `algorithm`, `capacity`, `refill_rate`, `window_seconds`, `max_buckets`, `ttl_seconds`. |
 | `rate_limit_routes` | `enabled` and `routes` with `path`, `methods`, and a nested `rate_limit`. |
-| `rate_limit.bucket_mode` | `mode` can be `ip`, `subnet`, or, where supported, `both`. Set `depth_v4` and `depth_v6` for subnet grouping. Defaults are 24 and 48. |
+| `rate_limit.bucket_mode` | `ip` gives each client address its own bucket. `subnet` groups clients by `depth_v4` or `depth_v6`; `both` applies both exact-IP and subnet limits. Depths default to `/24` and `/48` and are ignored in `ip` mode. |
 | `auto_ban` | `enabled`, `threshold_violations`, `window_seconds`, `ban_duration_seconds`. |
 | `metrics` | `enabled` and `prometheus_path`. Confirm the server exposes an exporter before relying on this path. |
 | `xdp` | Mirrors a Redis source-IP blocklist into Linux kernel maps when a gRPC sidecar starts. See [XDP configuration](#xdp-configuration). |
@@ -68,7 +68,7 @@ Both the Go and Rust gRPC sidecars read `radixip.xdp` from the file selected by 
 | `interface` and `mode` | Use the ingress interface in the sidecar's network namespace. `skb` selects generic XDP. At this checkout both `drv` and `auto` try native mode and fall back to generic mode on attach failure. |
 | `pin_dir` | Go pins or reuses the IPv4 and IPv6 blocklist maps here. Give each sidecar on a node its own directory to keep feeds and stale state separate. The Rust sidecar accepts the field in YAML, and its current loader creates fresh maps without pinning them. |
 | `fail_closed` | A seed failure can block **XDP attachment** while the gRPC server continues in userspace. With false, attachment can proceed with the available map state. An empty Redis set or rejected individual entries can still count as a successful snapshot read. In Go, a failed initial subscription also counts as a seed failure. |
-| `min_v4_prefix` and `min_v6_prefix` | Reject block entries shorter than these lengths. |
+| `min_v4_prefix` and `min_v6_prefix` | The shortest CIDR prefix lengths accepted into the XDP blocklist. Prefix lengths below the configured value are rejected because they cover broader address ranges. For example, with IPv4 minimum `/8`, `/7` is rejected while `/8` and `/24` are accepted. |
 | `never_block` | Rejects incoming block prefixes that overlap the listed CIDRs. Include the real sources for probes, administration, or critical dependencies as seen at the attach point. When reusing Go pins, review previously loaded entries when changing these guards. |
 | `redis.url` | XDP Redis endpoint. Both flavors give `RADIXIP_XDP_REDIS_URL` precedence. Go then checks `RADIXIP_REDIS_URL` and `REDIS_URL`. Rust checks `REDIS_URL` before the YAML setting. Set the XDP-specific variable when quota and blocklist services differ. |
 | `redis.channel` and `redis.snapshot_key` | Use a Pub/Sub channel for updates and a Redis set of IPs or CIDRs for the startup snapshot. |

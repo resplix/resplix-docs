@@ -5,8 +5,10 @@ radixip:
     mode: skb                        # Generic XDP for an initial Pod-network rollout.
     pin_dir: /sys/fs/bpf/radixip/v1   # Go map pins on a writable bpffs mount.
     fail_closed: false              # A snapshot read failure can leave XDP unseeded.
-    min_v4_prefix: 8                  # Reject IPv4 entries broader than /8.
-    min_v6_prefix: 16                 # Reject IPv6 entries broader than /16.
+    # Shortest accepted CIDR prefix length. /7 is rejected; /8 and /24 are accepted.
+    min_v4_prefix: 8
+    # Shortest accepted CIDR prefix length. /15 is rejected; /16 and /48 are accepted.
+    min_v6_prefix: 16
     never_block:
       - 192.0.2.10/32                 # Example probe or admin source. Replace for your network.
       - 2001:db8::10/128
