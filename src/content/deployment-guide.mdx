@@ -25,9 +25,9 @@
 
 ## Deploy to Cloudflare Pages [#cloudflare-deployment]
 
-Install the npm dependencies and run `npm run build`. The build downloads the versioned public `radixip-wasm-playground` package and places its JS and WASM files among the static assets. Publish the RadixIP core release first so this package version is available, then pin it with `RADIXIP_WASM_VERSION` for production. When developing alongside the RadixIP checkout, set `RADIXIP_SOURCE` to build directly from that source; this path needs Rust's `wasm32-unknown-unknown` target and `wasm-pack`. Point the Pages build output at `dist`. The site uses the Pages single-page application fallback so deep links can load the client router. Do not add a root `404.html` while using that fallback.
+Install the npm dependencies and run `npm run build`. The build downloads the versioned public `radixip-wasm-playground` package and places its JS and WASM files in Vite's source asset graph so the browser module and WASM binary are bundled correctly. Pin the package with `RADIXIP_WASM_VERSION` for production. When developing alongside the RadixIP checkout, set `RADIXIP_SOURCE` to build directly from that source; this path needs Rust's `wasm32-unknown-unknown` target and `wasm-pack`. Point the Pages build output at `dist`. The site uses the Pages single-page application fallback so deep links can load the client router. Do not add a root `404.html` while using that fallback.
 
-Cloudflare Pages uses the normal static build command `npm run build`; it does not need Rust or a Worker for lookups. For local development, the sibling `../radixip` checkout is detected automatically. For a deployment to an existing project, run the following after authenticating Wrangler.
+Cloudflare Pages uses the normal static build command `npm run build`; it does not need Rust or a Worker for lookups. For local development alongside the sibling `../radixip` checkout, set `RADIXIP_SOURCE=../radixip` to build from that source. For a deployment to an existing project, run the following after authenticating Wrangler.
 
 ```bash
 npx wrangler pages deploy dist --project-name=resplix-docs

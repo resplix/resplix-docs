@@ -24,8 +24,7 @@ const starterRules: Rule[] = [
 const sampleAddresses = ['192.0.2.5', '192.0.2.150', '198.51.100.2', '2001:db8:42::1', '2001:db9::1'];
 
 async function loadEngine() {
-  const moduleUrl = '/wasm/radixip_playground.js';
-  const module = await import(/* @vite-ignore */ moduleUrl) as RadixIpWasmModule;
+  const module = await import('../../generated/radixip-wasm/radixip_playground.js') as RadixIpWasmModule;
   await module.default();
   return new module.PlaygroundEngine();
 }

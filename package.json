@@ -4,14 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run build:radixip-wasm && tsc --noEmit",
     "dev": "npm run build:radixip-wasm && vite --port=3000 --host=0.0.0.0",
     "build": "npm run build:radixip-wasm && vite build",
     "preview": "vite preview",
     "serve": "vite preview",
     "start": "npm run build:radixip-wasm && vite",
-    "clean": "rm -rf dist server.js public/wasm",
-    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist server.js src/generated/radixip-wasm",
+    "lint": "npm run typecheck",
     "check:docs": "npm run build:radixip-wasm && vite build",
     "build:radixip-wasm": "node scripts/build-radixip-wasm.mjs",
     "test:browser": "playwright test"

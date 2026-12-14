@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const wasmPackage = path.join('lib', 'rust', 'wasm-playground', 'Cargo.toml');
-const output = path.join(docsRoot, 'public', 'wasm');
+const output = path.join(docsRoot, 'src', 'generated', 'radixip-wasm');
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 
