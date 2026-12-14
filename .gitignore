@@ -20,4 +20,5 @@ dist/
 /playwright-report/
 /test-results/
 /sdk/
+/public/wasm/
 PRODUCT*.md

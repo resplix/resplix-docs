@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "dev": "npm run build:radixip-wasm && vite --port=3000 --host=0.0.0.0",
+    "build": "npm run build:radixip-wasm && vite build",
     "preview": "vite preview",
     "serve": "vite preview",
-    "start": "vite",
-    "clean": "rm -rf dist server.js",
+    "start": "npm run build:radixip-wasm && vite",
+    "clean": "rm -rf dist server.js public/wasm",
     "lint": "tsc --noEmit",
-    "check:docs": "vite build",
+    "check:docs": "npm run build:radixip-wasm && vite build",
+    "build:radixip-wasm": "node scripts/build-radixip-wasm.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {

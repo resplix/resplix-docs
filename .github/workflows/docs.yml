@@ -11,7 +11,7 @@ permissions:
 jobs:
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,6 +20,20 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: Mwangi-Derrick/radixip
+          ref: main
+          path: sdk/radixip
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdk/radixip -> sdk/radixip/target
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
       - run: npm install
       - run: npm run typecheck
       - run: npm run check:docs
