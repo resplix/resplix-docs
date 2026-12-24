@@ -2,11 +2,11 @@
 {
   "id": "backup-recovery",
   "slug": "backup-recovery",
-  "title": "Backup recovery contract",
+  "title": "Backup, relay, and restore",
   "category": "reliability",
   "categoryLabel": "Reliability",
-  "summary": "Understand byte offsets, verified restore, and database recovery positions.",
-  "readTime": "4 min read",
+  "summary": "How local archives, bounded two-spool relay, and database-specific restore fit together.",
+  "readTime": "7 min read",
   "githubRepo": "https://github.com/resplix/wal-rs/tree/main/crates/backup-relay",
   "relatedPages": [
     "pgstream-overview",
@@ -21,14 +21,113 @@
 }
 ---
 
-## Transfer a retained artifact [#transport]
+## Choose a data path [#modes]
 
-Use a dedicated relay state directory and a separate destination state directory. Recovery binds the original immutable source, chunk size, and restore destination. Plan capacity for both bounded spools and the complete destination output.
+The database tools expose related workflows with different inputs and outputs:
 
-## Resume at the durable offset [#checkpoint]
+| Workflow | Input and result | What it is for |
+| --- | --- | --- |
+| Archive backup | Database-specific physical files become a TAR archive on the local node. | Retain or move a completed physical backup. |
+| Bounded relay | An immutable archive, or a supported retained snapshot source, is transferred through two bounded WAL spools into a complete output artifact. | Resume large artifact transfers after a process failure while applying backpressure. |
+| Restore | A verified archive is relayed and extracted into a new database-specific restore area. | Prepare files for the database’s native recovery or import procedure. |
+| Live migration or CDC | A connector reads database records, changes, or physical WAL and applies them to a database target. | Database-aware migration and catch-up. This is a separate connector workflow. |
 
-A checkpoint gives the first byte after the last durable chunk. A process can write another chunk and crash before recording it. Reapply that range at the same offset or truncate the unfinished tail to the checkpoint first.
+The backup relay is a durable file-transfer pipeline. It is not a generic TCP proxy and does not itself apply arbitrary archive bytes to a running database. A connector’s live migration path has its own source positions, destination writes, and recovery semantics.
 
-## Verify before activation [#activation]
+## How the two-spool relay works [#relay]
 
-Verify the complete restored artifact by length and BLAKE3. Then follow the connector’s database recovery and verification procedure. A PostgreSQL LSN, MongoDB change-stream resume token, or MySQL GTID describes database progress separately from byte-transfer progress.
+The relay has a source-side WAL spool and a destination-side WAL spool. Each spool has its own chunk journal, job binding, capacity limit, and durable progress. The relay reads only as fast as the downstream stages can accept data:
+
+```text
+immutable archive or supported snapshot source
+        -> source relay WAL spool
+        -> destination WAL spool
+        -> durable output artifact
+        -> byte count and BLAKE3 verification
+```
+
+The source spool records chunks durably received and awaiting handoff. The destination spool records handed-off chunks until the restore worker writes and syncs them to the output artifact. Its durable checkpoint identifies the first output byte after the last completed write. If the destination spool fills, it backpressures the relay; if the source spool fills too, source reads pause.
+
+The two spool limits bound **in-flight buffering**, not the finished archive or extracted database. The node still needs space for the complete output artifact. Restore also needs space for the extracted data while the staged archive remains available for retry and verification. Put spool and output directories on filesystems that remain available after process restarts; keep the source, paths, chunk size, and restore destination stable when resuming.
+
+After a crash, the checkpoint is authoritative. A chunk may have reached the output before the checkpoint update was durable, so recovery can replay that range at the same offset or truncate an unfinished tail to the last checkpoint before continuing. A byte-read counter is useful for telemetry but does not replace this durable checkpoint.
+
+## Restore files, then activate the database [#restore]
+
+Restore never overwrites an existing target directory. The command stages and verifies the archive, extracts it to a private new directory, and publishes that directory only after preparation succeeds. A successful command means the artifact passed transfer integrity checks and the database-specific preparation completed; it does not mean the database server has started or accepted the data.
+
+### PostgreSQL
+
+PostgreSQL restore takes a coordinated backup-job directory containing `base/base.tar`, `base/backup_manifest`, `ready.json`, and archived WAL segments. The tool relays the base archive and WAL segments, checks the manifest and LSN/timeline range, runs `pg_verifybackup`, and prepares recovery configuration in a new `PGDATA` directory.
+
+```bash
+pg-stream restore --source ./backups/backup-job \
+  --target-dir /restore/pgdata \
+  --spool-dir /restore/state/relay \
+  --dest-spool-dir /restore/state/destination
+
+pg_ctl -D /restore/pgdata start
+```
+
+The server replays the archived WAL and promotes according to the generated recovery configuration. Install PostgreSQL client tools that provide `pg_verifybackup`. See the [PostgreSQL connector guide](/pg-stream).
+
+### MongoDB
+
+The source is a physical TAR made from a consistent WiredTiger filesystem snapshot or a cleanly stopped server. Restore verifies and extracts it into a new `dbPath`; the operator then starts a compatible `mongod` against that path.
+
+```bash
+mongo-stream restore --source ./backups/mongo-data.tar \
+  --target-dir /restore/mongo-dbpath \
+  --spool-dir /restore/state/relay \
+  --dest-spool-dir /restore/state/destination
+
+mongod --dbpath /restore/mongo-dbpath
+```
+
+See the [MongoDB connector guide](/mongo-stream) and MongoDB’s filesystem snapshot requirements.
+
+### MySQL
+
+The source is a physical archive with the required data, redo, and configuration files from a compatible, stopped instance. Restore verifies and extracts it to a new data directory. The operator must check source/target version compatibility and activate it with the matching MySQL service configuration.
+
+```bash
+mysql-stream restore --source ./backups/mysql-data.tar \
+  --target-dir /restore/mysql-data \
+  --spool-dir /restore/state/relay \
+  --dest-spool-dir /restore/state/destination
+
+mysqld --datadir=/restore/mysql-data
+```
+
+See the [MySQL connector guide](/mysql-stream) and the MySQL physical backup documentation.
+
+### Cassandra
+
+Restore verifies and extracts the snapshot archive into a new snapshot area. Create a compatible target schema, then import the table’s SSTable directories with `nodetool import` and verify the resulting data.
+
+```bash
+cassandra-stream restore --source ./backups/snapshot.tar \
+  --target-dir /restore/cassandra-snapshot \
+  --spool-dir /restore/state/relay \
+  --dest-spool-dir /restore/state/destination
+
+nodetool import "$KEYSPACE" "$TABLE" \
+  /restore/cassandra-snapshot/volumes/0/"$KEYSPACE"/"$TABLE"
+```
+
+Run the import for each snapshot volume containing SSTables. See the [Cassandra connector guide](/cassandra-stream).
+
+## Managed database providers [#managed-providers]
+
+Managed services usually do not expose a writable database data directory. Some accept specific physical backup formats through object storage, while others accept SQL dumps or only provider-managed snapshots. The format, engine version, storage layout, IAM permissions, and restore API must match that provider’s contract.
+
+The restore commands above prepare local or self-managed database files. They do not currently upload an archive to a managed provider or invoke a provider restore API. A provider adapter would need to produce that provider’s supported artifact and drive its import workflow; a generic TAR is not enough.
+
+## Operational checklist [#checklist]
+
+- Keep each source archive immutable for the duration of a resumable job.
+- Reuse the same source, spool directories, output path, chunk size, and destination when resuming.
+- Keep both WAL spools durable across CLI restarts; size each independently for expected transfer stalls.
+- Reserve disk for the full output archive and extracted database data in addition to spool capacity.
+- Don’t point a restore at an existing database directory. Choose a new path, validate the prepared files, then activate using the database’s own procedure.
+- Verify database health and application-visible data after activation. BLAKE3 verifies transferred bytes; it does not establish database-level correctness or compatibility.
