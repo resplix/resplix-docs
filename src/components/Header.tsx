@@ -31,7 +31,7 @@ export function Header({
             {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
           <Link to="/" aria-label="Resplix documentation home" className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-8 rounded-md bg-primary text-primary-foreground grid place-items-center font-semibold">R</span>
+            <img src="/resplix-png.png" alt="" aria-hidden="true" className="size-8 shrink-0 object-contain" />
             <span className="hidden sm:inline text-lg font-semibold tracking-tight">Resplix Docs</span>
           </Link>
           <nav aria-label="Products" className="hidden lg:flex items-center gap-4 whitespace-nowrap">

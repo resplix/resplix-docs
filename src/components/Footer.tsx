@@ -6,9 +6,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-6 h-6 rounded bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-xs font-manrope">
-              R
-            </div>
+            <img src="/resplix-png.png" alt="" aria-hidden="true" className="size-6 object-contain" />
             <span className="font-manrope font-semibold text-[#111827] dark:text-white tracking-tight text-sm">
               Resplix Docs
             </span>
