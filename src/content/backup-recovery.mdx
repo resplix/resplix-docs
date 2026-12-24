@@ -21,7 +21,7 @@
 }
 ---
 
-## Choose a data path [#modes]
+## Choose a data path [#transport]
 
 The database tools expose related workflows with different inputs and outputs:
 
@@ -34,7 +34,7 @@ The database tools expose related workflows with different inputs and outputs:
 
 The backup relay is a durable file-transfer pipeline. It is not a generic TCP proxy and does not itself apply arbitrary archive bytes to a running database. A connector’s live migration path has its own source positions, destination writes, and recovery semantics.
 
-## How the two-spool relay works [#relay]
+## How the two-spool relay works [#checkpoint]
 
 The relay has a source-side WAL spool and a destination-side WAL spool. Each spool has its own chunk journal, job binding, capacity limit, and durable progress. The relay reads only as fast as the downstream stages can accept data:
 
@@ -52,7 +52,7 @@ The two spool limits bound **in-flight buffering**, not the finished archive or 
 
 After a crash, the checkpoint is authoritative. A chunk may have reached the output before the checkpoint update was durable, so recovery can replay that range at the same offset or truncate an unfinished tail to the last checkpoint before continuing. A byte-read counter is useful for telemetry but does not replace this durable checkpoint.
 
-## Restore files, then activate the database [#restore]
+## Restore files, then activate the database [#activation]
 
 Restore never overwrites an existing target directory. The command stages and verifies the archive, extracts it to a private new directory, and publishes that directory only after preparation succeeds. A successful command means the artifact passed transfer integrity checks and the database-specific preparation completed; it does not mean the database server has started or accepted the data.
 
