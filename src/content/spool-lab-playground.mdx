@@ -1,0 +1,40 @@
+---
+{
+  "id": "spool-lab-playground",
+  "slug": "playgrounds/spool-lab",
+  "path": "/playgrounds/spool-lab",
+  "category": "reliability",
+  "categoryLabel": "Reliability",
+  "title": "Bounded spool protocol lab",
+  "summary": "Explore backpressure, sender crashes, ambiguous acknowledgements, and replay in a browser simulation.",
+  "order": 903,
+  "relatedPages": ["backup-recovery", "pgstream-overview", "mongo-stream", "mysql-stream", "cassandra-stream"]
+}
+---
+
+This interactive, browser-only model lets you vary spool capacity, incoming rate, processing rate, and network reliability. Step through events or let the clock run. Trigger a sender crash or destination outage, drop an acknowledgement, and inspect a sequence’s event history to see backpressure, replay, deduplication, duplicate effects, and loss.
+
+<SpoolLab
+  showHeader={false}
+  autoPlay={false}
+  warmupSeconds={0}
+  initialConfig={{
+    cap: 32,
+    rate: 6,
+    speed: 5,
+    reliability: 100,
+    mode: 'safe',
+  }}
+/>
+
+## How to read this model
+
+Each slot represents one 1 MiB chunk. The source pauses when the modeled queue reaches its capacity. The sender records data and decisions in a simulated WAL, retries incomplete work, and reclaims only a contiguous completed prefix. Safe mode assumes that the destination applies an effect and records its deduplication identity atomically and durably. Unsafe mode omits deduplication. Early-ack mode acknowledges before its simulated destination buffer is durable.
+
+Try dropping one final ACK at 100% reliability. In safe mode, a retry should find the committed identity and avoid applying the effect twice. Switch to unsafe mode and repeat to observe a duplicate. To see early-ack loss, switch to early mode, allow work to advance, then take the destination offline before its buffered effects flush.
+
+## Model boundary
+
+This is a teaching model for commit, acknowledgement, replay, and backpressure concepts. It is not a simulator of the Resplix backup relay implementation. The lab models one sender, one destination, and one bounded queue; [Backup Relay](/backup-recovery#checkpoint) uses two independently bounded WAL spools and a durable restore-file worker. The lab does not perform disk I/O, BLAKE3 verification, real database operations, or distributed two-phase commit. Reloading the page starts a fresh simulation.
+
+For the implemented archive, relay, and restore workflows, see [Backup, relay, and restore](/backup-recovery).

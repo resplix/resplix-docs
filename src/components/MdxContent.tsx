@@ -3,6 +3,7 @@ import { CodeBlock } from './CodeBlock';
 import { RadixIPPlayground } from './InteractivePlaygrounds/RadixIPPlayground';
 import { StorefrontPlayground } from './InteractivePlaygrounds/StorefrontPlayground';
 import { PgStreamVisualizer } from './InteractivePlaygrounds/PgStreamVisualizer';
+import { SpoolLab } from './InteractivePlaygrounds/SpoolLab';
 
 type CodeProps = ComponentProps<'code'> & {
   'data-label'?: string;
@@ -32,4 +33,5 @@ export const mdxComponents = {
   RadixIPPlayground,
   StorefrontPlayground,
   PgStreamVisualizer,
+  SpoolLab,
 } satisfies Record<string, ComponentType<any>>;

@@ -34,6 +34,8 @@ The database tools expose related workflows with different inputs and outputs:
 
 The backup relay is a durable file-transfer pipeline. It is not a generic TCP proxy and does not itself apply arbitrary archive bytes to a running database. A connector’s live migration path has its own source positions, destination writes, and recovery semantics.
 
+To explore backpressure, replay, and acknowledgement failures interactively, open the [bounded spool protocol lab](/playgrounds/spool-lab). It is a conceptual single-queue model, not a simulation of the two-spool backup relay.
+
 ## How the two-spool relay works [#checkpoint]
 
 The relay has a source-side WAL spool and a destination-side WAL spool. Each spool has its own chunk journal, job binding, capacity limit, and durable progress. The relay reads only as fast as the downstream stages can accept data:
