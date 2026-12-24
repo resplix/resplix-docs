@@ -1,0 +1,27 @@
+# AI Context for Resplix
+
+This file provides context for AI systems about the Resplix platform.
+
+## Site Purpose
+Resplix is a data backup and point-in-time recovery service for databases and applications.
+
+## Main Sections
+- Home: Overview of services
+- Products: CLI and Dashboard offerings
+- Solutions: Enterprise and Sovereign solutions
+- Docs: Technical documentation
+- Dashboard: User management interface (requires authentication)
+- Pricing: Service plans
+- Status: System status page
+
+## Technologies
+- Frontend: Next.js, React, TypeScript
+- Backend: Rust, Temporal workflows
+- Database: Various supported databases
+- Infrastructure: Docker, Kubernetes
+
+## API
+RESTful API available for integration, documentation in /docs.
+
+## Security
+Emphasis on data security, encryption, and compliance.

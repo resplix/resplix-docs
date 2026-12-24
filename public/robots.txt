@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Disallow API routes from being crawled
+Disallow: /api/
+
+# Optionally disallow private dashboard areas if not intended for SEO
+# Disallow: /dashboard/
+
+Sitemap: https://resplix.com/sitemap.xml

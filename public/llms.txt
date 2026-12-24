@@ -1,0 +1,26 @@
+# Resplix - Data Backup and Recovery Platform
+
+## About
+Resplix is a comprehensive data backup and recovery platform designed for modern enterprises. We provide secure, scalable, and flexible data storage solutions with point-in-time recovery capabilities.
+
+## Key Features
+- Database Support: Support for various database types
+- Storage Flexibility: Multiple storage options and configurations
+- Security Architecture: Enterprise-grade security with encryption and compliance
+- Dashboard: Web-based management interface
+- CLI Tools: Command-line interface for automation
+- API Integration: RESTful APIs for seamless integration
+
+## Products
+- CLI: Command-line tools for backup operations
+- Dashboard: Web interface for monitoring and management
+
+## Solutions
+- Enterprise: Solutions for large organizations
+- Sovereign: Data sovereignty and compliance solutions
+
+## Documentation
+Comprehensive documentation available at /docs including CLI reference and setup guides.
+
+## Contact
+For more information, visit our website or contact our team.
