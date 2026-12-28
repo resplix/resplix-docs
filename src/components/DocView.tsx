@@ -1,6 +1,7 @@
 import type { DocPage } from '../types';
 import { mdxComponents } from './MdxContent';
 import { Github, Clock, ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
 
 interface DocViewProps {
   page: DocPage;
@@ -11,6 +12,7 @@ interface DocViewProps {
 export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
   const categoryPages = allPages.filter((entry) => entry.category === page.category);
   const currentIndex = categoryPages.findIndex((entry) => entry.id === page.id);
+  const categoryPage = categoryPages[0];
   const prevPage = categoryPages[currentIndex - 1];
   const nextPage = categoryPages[currentIndex + 1];
   const isExperimental = page.category === 'database-connectors' || page.id === 'wal';
@@ -18,13 +20,31 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
   return (
     <div className="max-w-4xl py-8 px-4 sm:px-8 mx-auto">
       {/* Breadcrumbs */}
-      <div className="flex items-center gap-2 text-xs text-[#6b7280] dark:text-[#9ca3af] mb-4 font-mono">
-        <span>Docs</span>
-        <span>/</span>
-        <span className="text-[#111827] dark:text-[#f3f4f6] font-medium">{page.categoryLabel}</span>
-        <span>/</span>
-        <span className="text-[#111827] dark:text-neutral-300 font-semibold">{page.slug.split('/').pop()}</span>
-      </div>
+      <nav aria-label="Breadcrumb" className="mb-4">
+        <ol className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
+          <li>
+            <Link to="/" className="transition-colors hover:text-primary">Docs</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            {categoryPage ? (
+              <Link
+                to="/$"
+                params={{ _splat: categoryPage.path.slice(1) }}
+                className="font-medium transition-colors hover:text-primary"
+              >
+                {page.categoryLabel}
+              </Link>
+            ) : (
+              <span className="font-medium text-foreground">{page.categoryLabel}</span>
+            )}
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="font-semibold text-foreground">
+            {page.slug.split('/').pop()}
+          </li>
+        </ol>
+      </nav>
 
       {/* Main Title & Badges */}
       <div className="border-b border-[#e5e7eb] dark:border-[#1f2937] pb-6 mb-8">
