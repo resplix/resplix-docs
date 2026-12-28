@@ -7,7 +7,7 @@
   "categoryLabel": "RadixIP",
   "summary": "Use EngineWrapper and the RadixEngine trait for CIDR lookups.",
   "order": 82,
-  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "githubRepo": "https://github.com/resplix/radixip",
   "relatedPages": [
     "radixip-go-engine",
     "radixip-policy"
@@ -17,7 +17,7 @@
 
 ## Construction and tree selection
 
-The package is `radixip_rs` and its Rust import is `radixip`. The example targets the [1.2.1 package source](https://github.com/Mwangi-Derrick/radixip/tree/rust-core-v1.2.1/lib/rust/engine). Add `radixip_rs = "=1.2.1"` to an edition 2021 Cargo project and save the file as `src/main.rs`.
+The package is `radixip_rs` and its Rust import is `radixip`. The example targets the [1.2.1 package source](https://github.com/resplix/radixip/tree/rust-core-v1.2.1/lib/rust/engine). Add `radixip_rs = "=1.2.1"` to an edition 2021 Cargo project and save the file as `src/main.rs`.
 
 `EngineWrapper::new(variant, node_variant, compressed, num_shards)` chooses the backing implementation. Use `Some(1)` for a single shard or `None` for automatic sizing.
 

@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/echo"
+	radixip "github.com/resplix/radixip/lib/go/adapters/echo"
 	"github.com/labstack/echo/v4"
 )
 

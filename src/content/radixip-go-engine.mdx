@@ -7,7 +7,7 @@
   "categoryLabel": "RadixIP",
   "summary": "Construct an engine and match IPv4 and IPv6 addresses against CIDR prefixes.",
   "order": 81,
-  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "githubRepo": "https://github.com/resplix/radixip",
   "relatedPages": [
     "radixip-rust-engine",
     "radixip-policy"
@@ -15,11 +15,11 @@
 }
 ---
 
-Go checkout baseline: [`f72ba70aa1b0`](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+Go checkout baseline: [`f72ba70aa1b0`](https://github.com/resplix/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
 
 ## Construction and tree selection
 
-Import `github.com/Mwangi-Derrick/radixip/lib/go/engine`. Construct with `NewEngineWrapperWithTree(engineVariant, nodeVariant, compressed)`.
+Import `github.com/resplix/radixip/lib/go/engine`. Construct with `NewEngineWrapperWithTree(engineVariant, nodeVariant, compressed)`.
 
 | Tree | Example selection | Representation |
 | --- | --- | --- |
@@ -48,8 +48,8 @@ Save the file as `main.go` in a new Go module. Set the replacement path to the p
 
 ```bash
 go mod init example.com/radixip-quickstart
-go mod edit -require=github.com/Mwangi-Derrick/radixip/lib/go/engine@v0.0.0
-go mod edit -replace=github.com/Mwangi-Derrick/radixip/lib/go/engine=/path/to/radixip/lib/go/engine
+go mod edit -require=github.com/resplix/radixip/lib/go/engine@v0.0.0
+go mod edit -replace=github.com/resplix/radixip/lib/go/engine=/path/to/radixip/lib/go/engine
 go mod tidy
 go run .
 ```

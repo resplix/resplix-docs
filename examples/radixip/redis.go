@@ -8,8 +8,8 @@ import (
 	"os"
 	"time"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/grpc-interceptor"
-	"github.com/Mwangi-Derrick/radixip/lib/go/config"
+	radixip "github.com/resplix/radixip/lib/go/adapters/grpc-interceptor"
+	"github.com/resplix/radixip/lib/go/config"
 )
 
 func main() {

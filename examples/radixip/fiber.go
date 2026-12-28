@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/fiber"
+	radixip "github.com/resplix/radixip/lib/go/adapters/fiber"
 	"github.com/gofiber/fiber/v2"
 )
 

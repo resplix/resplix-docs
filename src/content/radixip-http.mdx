@@ -7,7 +7,7 @@
   "categoryLabel": "RadixIP",
   "summary": "Runnable Go, Rust, Python, and Node examples for the same local policy.",
   "order": 107,
-  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "githubRepo": "https://github.com/resplix/radixip",
   "relatedPages": [
     "radixip-policy",
     "radixip-bindings",
@@ -25,7 +25,7 @@ Save the following as `policy.yaml` in the working directory. Blocklist is disab
 
 ## Go setup
 
-Go checkout baseline: [`f72ba70aa1b0`](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+Go checkout baseline: [`f72ba70aa1b0`](https://github.com/resplix/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
 
 Use one Go file at a time. The [Go engine page](/docs/radixip-go-engine) gives the package namespace. For each adapter, add the matching module path and framework module to your project. The docs checker builds these files against a local RadixIP checkout.
 
@@ -66,7 +66,7 @@ Register the returned v2 handler with `router.Use`.
 
 ## Rust setup
 
-Use the adapter and policy manifests from [the RadixIP checkout](https://github.com/Mwangi-Derrick/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/lib/rust/adapters), with matching engine, Tokio, and framework dependencies. Run the standalone file for the framework you use.
+Use the adapter and policy manifests from [the RadixIP checkout](https://github.com/resplix/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/lib/rust/adapters), with matching engine, Tokio, and framework dependencies. Run the standalone file for the framework you use.
 
 ### Tower
 
@@ -91,14 +91,14 @@ Build a watcher once and share it across workers.
 
 ## Python and Flask
 
-Use the Python wheel from [the Python release](https://github.com/Mwangi-Derrick/radixip/releases/tag/python-wheel-v1.3.1), with Flask installed. For a compatible Python environment, run `python -m pip install radixip==1.3.1 Flask==3.1.2` and then `python policy.py`.
+Use the Python wheel from [the Python release](https://github.com/resplix/radixip/releases/tag/python-wheel-v1.3.1), with Flask installed. For a compatible Python environment, run `python -m pip install radixip==1.3.1 Flask==3.1.2` and then `python policy.py`.
 
 ```python {"source": "radixip/policy.py", "label": "policy.py"}
 ```
 
 ## Node and Express
 
-Use the Node addon from [the Node release](https://github.com/Mwangi-Derrick/radixip/releases/tag/node-addon-v1.1.1), with Express installed. Run `npm install radixip@1.1.1 express@4.21.2` and then `node policy.cjs`.
+Use the Node addon from [the Node release](https://github.com/resplix/radixip/releases/tag/node-addon-v1.1.1), with Express installed. Run `npm install radixip@1.1.1 express@4.21.2` and then `node policy.cjs`.
 
 ```javascript {"source": "radixip/policy.cjs", "label": "policy.cjs"}
 ```

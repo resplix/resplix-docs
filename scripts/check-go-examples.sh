@@ -11,7 +11,7 @@ export GOWORK=off
 mkdir "$scratch/radixip" "$scratch/storefront"
 cd "$scratch/radixip"
 go mod init resplix.example/docs-radixip
-radix_base=github.com/Mwangi-Derrick/radixip
+radix_base=github.com/resplix/radixip
 for dir in "$radixip"/lib/go/{engine,config,policy,adapters/*}; do
   # The adapter paths come from the checkout, since older revisions used
   # "interceptor" as the directory for the "grpc-interceptor" module.

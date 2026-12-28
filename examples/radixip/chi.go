@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/chi"
+	radixip "github.com/resplix/radixip/lib/go/adapters/chi"
 	"github.com/go-chi/chi/v5"
 )
 

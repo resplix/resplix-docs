@@ -7,7 +7,7 @@
   "categoryLabel": "RadixIP",
   "summary": "Load request policy, choose a limiter, and configure shared or local quotas.",
   "order": 106,
-  "githubRepo": "https://github.com/Mwangi-Derrick/radixip",
+  "githubRepo": "https://github.com/resplix/radixip",
   "relatedPages": [
     "radixip-http",
     "radixip-distributed",
@@ -41,7 +41,7 @@ The YAML values for `middleware.ip_source` include `remote-addr`, `x-forwarded-f
 
 ### Reloads and bucket state
 
-Watchers load new settings when the file changes. A limiter rebuild can reset in-process counters. The Rust cache uses `max_buckets` and `ttl_seconds` to bound state. The current Go counter and log maps retain keys until restart. Go token and leaky bucket apply idle reset lazily. Adapter support for subnet grouping varies. In the tested `net/http` checkout, keys use hard-coded IPv4 and IPv6 masks for subnet mode. See the [configuration schema](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/configuration.md) and [Redis settings](/docs/radixip-distributed).
+Watchers load new settings when the file changes. A limiter rebuild can reset in-process counters. The Rust cache uses `max_buckets` and `ttl_seconds` to bound state. The current Go counter and log maps retain keys until restart. Go token and leaky bucket apply idle reset lazily. Adapter support for subnet grouping varies. In the tested `net/http` checkout, keys use hard-coded IPv4 and IPv6 masks for subnet mode. See the [configuration schema](https://github.com/resplix/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/configuration.md) and [Redis settings](/docs/radixip-distributed).
 
 ## Five traffic examples
 
@@ -53,7 +53,7 @@ Watchers load new settings when the file changes. A limiter rebuild can reset in
 | Sliding log | `algorithm: sliding_window_log`, `capacity: 30`, `window_seconds: 60` | After 30 accepted requests at one instant, more are rejected until timestamps fall out of the last 60 seconds. | Atomic |
 | Sliding counter | `algorithm: sliding_window_counter`, `capacity: 1000`, `window_seconds: 60` | Halfway through a window, 800 requests in the previous window contribute about 400 toward the quota. The estimate can differ from an exact log. | Atomic |
 
-The rate limit is per bucket key. A single NAT can cause several clients to share one budget. Reserved mode provides expiring local allowances for a single bucket key. Keep mode and rules consistent across replicas. See the [rate limiter source guide](https://github.com/Mwangi-Derrick/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/rate-limiting.md).
+The rate limit is per bucket key. A single NAT can cause several clients to share one budget. Reserved mode provides expiring local allowances for a single bucket key. Keep mode and rules consistent across replicas. See the [rate limiter source guide](https://github.com/resplix/radixip/blob/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f/docs/rate-limiting.md).
 
 ## XDP configuration
 

@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/net_http"
+	radixip "github.com/resplix/radixip/lib/go/adapters/net_http"
 )
 
 func newHandler(path string) (http.Handler, func(), error) {

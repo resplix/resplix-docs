@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	radixip "github.com/Mwangi-Derrick/radixip/lib/go/adapters/gin"
+	radixip "github.com/resplix/radixip/lib/go/adapters/gin"
 	"github.com/gin-gonic/gin"
 )
 
