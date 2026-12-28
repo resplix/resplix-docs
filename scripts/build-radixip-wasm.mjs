@@ -25,26 +25,34 @@ if (process.env.RADIXIP_SOURCE) {
   ], { stdio: 'inherit', cwd: radixipRoot });
   if (build.status !== 0) process.exit(build.status ?? 1);
 } else {
-  const version = process.env.RADIXIP_WASM_VERSION || '1.2.2';
-  const temp = mkdtempSync(path.join(tmpdir(), 'radixip-wasm-package-'));
-  try {
-    const pack = spawnSync('npm', ['pack', `radixip-wasm-playground@${version}`, '--pack-destination', temp], {
-      cwd: docsRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
-    if (pack.status !== 0) throw new Error(`npm pack failed for radixip-wasm-playground@${version}`);
-    const archive = readdirSync(temp).find((filename) => filename.endsWith('.tgz'));
-    if (!archive) throw new Error('npm pack did not produce a WASM package archive');
-    const extract = spawnSync('tar', ['-xzf', path.join(temp, archive), '-C', temp], { stdio: 'inherit' });
-    if (extract.status !== 0) throw new Error('Could not extract the RadixIP WASM npm package');
-    for (const filename of ['radixip_playground.js', 'radixip_playground_bg.wasm']) {
-      const asset = path.join(temp, 'package', filename);
-      if (!existsSync(asset)) throw new Error(`WASM package is missing ${filename}`);
-      copyFileSync(asset, path.join(output, filename));
+  const checkedInAssets = path.join(docsRoot, 'public', 'wasm');
+  const assetNames = ['radixip_playground.js', 'radixip_playground_bg.wasm'];
+  if (assetNames.every((filename) => existsSync(path.join(checkedInAssets, filename)))) {
+    for (const filename of assetNames) {
+      copyFileSync(path.join(checkedInAssets, filename), path.join(output, filename));
     }
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
+  } else {
+    const version = process.env.RADIXIP_WASM_VERSION || '1.2.2';
+    const temp = mkdtempSync(path.join(tmpdir(), 'radixip-wasm-package-'));
+    try {
+      const pack = spawnSync('npm', ['pack', `radixip-wasm-playground@${version}`, '--pack-destination', temp], {
+        cwd: docsRoot,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'inherit'],
+      });
+      if (pack.status !== 0) throw new Error(`npm pack failed for radixip-wasm-playground@${version}`);
+      const archive = readdirSync(temp).find((filename) => filename.endsWith('.tgz'));
+      if (!archive) throw new Error('npm pack did not produce a WASM package archive');
+      const extract = spawnSync('tar', ['-xzf', path.join(temp, archive), '-C', temp], { stdio: 'inherit' });
+      if (extract.status !== 0) throw new Error('Could not extract the RadixIP WASM npm package');
+      for (const filename of assetNames) {
+        const asset = path.join(temp, 'package', filename);
+        if (!existsSync(asset)) throw new Error(`WASM package is missing ${filename}`);
+        copyFileSync(asset, path.join(output, filename));
+      }
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   }
 }
 
