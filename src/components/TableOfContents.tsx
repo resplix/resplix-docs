@@ -70,7 +70,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
           </a>
 
           <a
-            href="https://github.com/resplix/discussions"
+            href="https://github.com/orgs/resplix/discussions"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-[#4b5563] hover:text-primary transition-colors"
