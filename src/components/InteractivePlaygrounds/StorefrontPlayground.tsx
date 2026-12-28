@@ -126,7 +126,7 @@ export function StorefrontPlayground() {
             </span>
             <button
               onClick={() => copyText(objectKey, 'path')}
-              className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1"
+              className="text-xs text-neutral-500 hover:text-primary flex items-center gap-1"
             >
               {copied === 'path' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
               {copied === 'path' ? 'Copied' : 'Copy'}
@@ -146,7 +146,7 @@ export function StorefrontPlayground() {
             </span>
             <button
               onClick={() => copyText(exampleUrl, 'url')}
-              className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1"
+              className="text-xs text-neutral-500 hover:text-primary flex items-center gap-1"
             >
               {copied === 'url' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
               {copied === 'url' ? 'Copied' : 'Copy'}

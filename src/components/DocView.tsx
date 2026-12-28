@@ -64,7 +64,7 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
               href={page.githubRepo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors shadow-xs"
             >
               <Github className="w-3.5 h-3.5" />
               <span>View Repository on GitHub</span>
@@ -102,9 +102,9 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
         {prevPage ? (
           <button
             onClick={() => onSelectPage(prevPage.id)}
-            className="p-4 rounded-xl border border-[#e5e7eb] dark:border-[#1f2937] bg-white dark:bg-[#121824] hover:border-neutral-400 dark:hover:border-neutral-600 text-left transition-all group shadow-[0_1px_2px_rgba(0,0,0,0.01)]"
+            className="p-4 rounded-xl border border-[#e5e7eb] bg-white hover:border-primary text-left transition-all group shadow-[0_1px_2px_rgba(0,0,0,0.01)]"
           >
-            <span className="flex items-center gap-1 text-[11px] font-mono text-[#9ca3af] mb-1 group-hover:text-black dark:group-hover:text-white">
+            <span className="flex items-center gap-1 text-[11px] font-mono text-[#9ca3af] mb-1 group-hover:text-primary">
               <ArrowLeft className="w-3 h-3" />
               Previous
             </span>
@@ -117,9 +117,9 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
         {nextPage ? (
           <button
             onClick={() => onSelectPage(nextPage.id)}
-            className="p-4 rounded-xl border border-[#e5e7eb] dark:border-[#1f2937] bg-white dark:bg-[#121824] hover:border-neutral-400 dark:hover:border-neutral-600 text-right transition-all group shadow-[0_1px_2px_rgba(0,0,0,0.01)]"
+            className="p-4 rounded-xl border border-[#e5e7eb] bg-white hover:border-primary text-right transition-all group shadow-[0_1px_2px_rgba(0,0,0,0.01)]"
           >
-            <span className="flex items-center justify-end gap-1 text-[11px] font-mono text-[#9ca3af] mb-1 group-hover:text-black dark:group-hover:text-white">
+            <span className="flex items-center justify-end gap-1 text-[11px] font-mono text-[#9ca3af] mb-1 group-hover:text-primary">
               Next
               <ArrowRight className="w-3 h-3" />
             </span>

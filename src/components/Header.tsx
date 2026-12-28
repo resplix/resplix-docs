@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Github, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Github, Menu, Search, X } from 'lucide-react';
 import type { DocCategory } from '../types';
 
 interface HeaderProps {
@@ -8,8 +8,6 @@ interface HeaderProps {
   onOpenSearch: () => void;
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (open: boolean) => void;
-  darkMode: boolean;
-  setDarkMode: (dark: boolean) => void;
 }
 
 const products: { category: DocCategory; label: string }[] = [
@@ -20,7 +18,7 @@ const products: { category: DocCategory; label: string }[] = [
 ];
 
 export function Header({
-  activeCategory, onSelectCategory, onOpenSearch, isMobileMenuOpen, setIsMobileMenuOpen, darkMode, setDarkMode,
+  activeCategory, onSelectCategory, onOpenSearch, isMobileMenuOpen, setIsMobileMenuOpen,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
@@ -38,7 +36,7 @@ export function Header({
             {products.map(({ category, label }) => (
               <button key={category} type="button" onClick={() => onSelectCategory(category)}
                 aria-current={category === activeCategory ? 'true' : undefined}
-                className={`rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-4 ${category === activeCategory ? 'font-semibold' : 'text-muted-foreground hover:text-foreground'}`}>
+                className={`rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-4 ${category === activeCategory ? 'font-semibold text-primary' : 'text-muted-foreground hover:text-primary'}`}>
                 {label}
               </button>
             ))}
@@ -50,10 +48,6 @@ export function Header({
             <Search className="size-4 shrink-0" aria-hidden="true" />
             <span className="flex-1 text-left">Search docs</span>
             <kbd className="hidden sm:inline rounded border border-border bg-background px-1 text-xs">⌘/Ctrl K</kbd>
-          </button>
-          <button id="theme-toggle-btn" type="button" onClick={() => setDarkMode(!darkMode)}
-            className="rounded-md p-2 hover:bg-accent" aria-label="Toggle theme">
-            {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </button>
           <a href="https://github.com/resplix" aria-label="Resplix on GitHub" className="hidden sm:inline-flex rounded-md p-2 hover:bg-accent">
             <Github className="size-4" />

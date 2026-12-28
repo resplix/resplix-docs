@@ -83,7 +83,7 @@ export function PgStreamVisualizer() {
           </button>
           <button
             onClick={resetSimulation}
-            className="p-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+            className="p-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-primary"
             title="Reset Simulation"
           >
             <RotateCcw className="w-3.5 h-3.5" />

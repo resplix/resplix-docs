@@ -69,7 +69,7 @@ export function SearchModal({ isOpen, onClose, pages, onSelectPage }: SearchModa
           />
           <button
             onClick={onClose}
-            className="p-1 rounded text-[#9ca3af] hover:text-[#111827] dark:hover:text-white"
+            className="p-1 rounded text-[#9ca3af] hover:text-primary"
           >
             <X className="w-4 h-4" />
           </button>

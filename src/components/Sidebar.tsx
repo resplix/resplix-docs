@@ -32,7 +32,7 @@ export function Sidebar({ pages, activePageId, activeCategory, isMobileMenuOpen,
 
   const navigation = (id: string) => (
     <nav aria-label="Documentation" className="p-4 space-y-4">
-      <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold px-2">Documentation home</Link>
+      <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold px-2 hover:text-primary transition-colors">Documentation home</Link>
       <label htmlFor={id} className="sr-only">Filter navigation</label>
       <input id={id} type="search" value={filter} onChange={(event) => setFilter(event.target.value)}
         placeholder="Filter navigation" className="w-full rounded-md border border-border bg-background p-2 text-sm" />
@@ -50,7 +50,7 @@ export function Sidebar({ pages, activePageId, activeCategory, isMobileMenuOpen,
                 <li key={page.id}>
                   <Link to="/$" params={{ _splat: page.path.slice(1) }} onClick={() => setIsMobileMenuOpen(false)}
                     aria-current={page.id === activePageId ? 'page' : undefined}
-                    className={`block rounded-md px-2 py-2 text-sm ${page.id === activePageId ? 'bg-accent font-semibold' : 'text-muted-foreground hover:bg-accent'}`}>
+                    className={`block rounded-md px-2 py-2 text-sm transition-colors ${page.id === activePageId ? 'bg-blue-50 font-semibold text-primary' : 'text-muted-foreground hover:bg-accent hover:text-primary'}`}>
                     {page.title.split(':').at(-1)?.trim()}
                   </Link>
                 </li>

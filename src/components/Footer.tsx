@@ -19,7 +19,7 @@ export function Footer() {
             href="https://resplix.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#111827] dark:hover:text-white flex items-center gap-1 transition-colors"
+            className="hover:text-primary flex items-center gap-1 transition-colors"
           >
             <span>Resplix.com</span>
             <ArrowUpRight className="w-3 h-3" />
@@ -28,7 +28,7 @@ export function Footer() {
             href="https://github.com/resplix"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#111827] dark:hover:text-white flex items-center gap-1 transition-colors"
+            className="hover:text-primary flex items-center gap-1 transition-colors"
           >
             <Github className="w-3.5 h-3.5" />
             <span>GitHub</span>
@@ -37,7 +37,7 @@ export function Footer() {
             href="https://twitter.com/resplix"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#111827] dark:hover:text-white flex items-center gap-1 transition-colors"
+            className="hover:text-primary flex items-center gap-1 transition-colors"
           >
             <Twitter className="w-3.5 h-3.5" />
             <span>Twitter</span>

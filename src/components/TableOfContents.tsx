@@ -48,7 +48,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
                 key={heading.id}
                 href={`#${heading.id}`}
                 aria-current={activeSectionId === heading.id ? 'location' : undefined}
-                className={`block truncate hover:underline ${heading.depth > 2 ? 'pl-3 text-[11px]' : ''}`}
+                className={`block truncate hover:text-primary hover:underline ${activeSectionId === heading.id ? 'text-primary' : ''} ${heading.depth > 2 ? 'pl-3 text-[11px]' : ''}`}
               >
                 {heading.title}
               </a>
@@ -62,7 +62,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
             href={`https://github.com/resplix/resplix-docs/edit/main/src/content/${page.id}.mdx`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-[#4b5563] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white transition-colors"
+            className="flex items-center gap-2 text-[#4b5563] hover:text-primary transition-colors"
           >
             <Github className="w-3.5 h-3.5" />
             <span>Edit this page on GitHub</span>
@@ -73,7 +73,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
             href="https://github.com/resplix/discussions"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-[#4b5563] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white transition-colors"
+            className="flex items-center gap-2 text-[#4b5563] hover:text-primary transition-colors"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Community Discussions</span>
@@ -82,7 +82,7 @@ export function TableOfContents({ page }: TableOfContentsProps) {
 
           <button
             onClick={handleCopyPageLink}
-            className="flex items-center gap-2 text-[#4b5563] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white transition-colors w-full text-left"
+            className="flex items-center gap-2 text-[#4b5563] hover:text-primary transition-colors w-full text-left"
           >
             {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
             <span>{copiedLink ? 'Link copied!' : 'Share documentation'}</span>

@@ -24,26 +24,11 @@ function RootLayout() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
-  // Dark mode state: default to dark or system
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('resplix_docs_theme');
-      if (saved) return saved === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return false;
-  });
-
-  // Apply dark mode class to document
+  // Keep the docs shell in the same light theme as the Resplix site.
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('resplix_docs_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('resplix_docs_theme', 'light');
-    }
-  }, [darkMode]);
+    document.documentElement.classList.remove('dark');
+    localStorage.setItem('resplix_docs_theme', 'light');
+  }, []);
 
   // Global keyboard shortcut for ⌘K / Ctrl+K
   useEffect(() => {
@@ -80,7 +65,7 @@ function RootLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-neutral-900">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-blue-100 selection:text-blue-950">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:p-3 focus:bg-background">
         Skip to content
       </a>
@@ -90,8 +75,6 @@ function RootLayout() {
         onOpenSearch={() => setIsSearchOpen(true)}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
       />
 
       {/* Main Documentation Shell with TanStack Router Outlet */}

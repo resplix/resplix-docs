@@ -17,11 +17,11 @@
 /* Base resets for Sleek Interface UI */
 @layer base {
   body {
-    @apply font-sans antialiased text-[#374151] dark:text-[#9ca3af] bg-[#ffffff] dark:bg-[#0c1017];
+    @apply font-sans antialiased text-[#374151] bg-[#ffffff];
   }
 
   h1, h2, h3, .heading-font {
-    @apply font-manrope font-semibold tracking-tighter text-[#111827] dark:text-[#f3f4f6];
+    @apply font-manrope font-semibold tracking-tighter text-[#111827];
   }
 }
 
@@ -32,7 +32,7 @@
   --card-foreground: #111827;
   --popover: #ffffff;
   --popover-foreground: #111827;
-  --primary: #000000;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #f3f4f6;
   --secondary-foreground: #111827;
@@ -44,16 +44,16 @@
   --destructive-foreground: #ffffff;
   --border: #e5e7eb;
   --input: #e5e7eb;
-  --ring: #9ca3af;
+  --ring: #2563eb;
   --radius: 0.5rem;
   --sidebar: #fafafa;
   --sidebar-foreground: #111827;
-  --sidebar-primary: #000000;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: #111827;
   --sidebar-border: #e5e7eb;
-  --sidebar-ring: #9ca3af;
+  --sidebar-ring: #2563eb;
 }
 
 .dark {
@@ -177,7 +177,7 @@
   }
 
   .docs-content a {
-    @apply underline underline-offset-2;
+    @apply text-primary underline underline-offset-2 hover:text-blue-700;
   }
 
   .docs-content table {
@@ -199,6 +199,6 @@
   }
 
   .docs-home > ul a {
-    @apply block rounded-lg border border-border bg-card px-4 py-3 font-semibold no-underline hover:border-current;
+    @apply block rounded-lg border border-border bg-card px-4 py-3 font-semibold no-underline hover:border-primary hover:text-primary transition-colors;
   }
 }
