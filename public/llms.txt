@@ -1,13 +1,12 @@
 # Resplix - Data Backup and Recovery Platform
 
 ## About
-Resplix is a comprehensive data backup and recovery platform designed for modern enterprises. We provide secure, scalable, and flexible data storage solutions with point-in-time recovery capabilities.
+Resplix is an early-stage infrastructure software project publishing open-source tools and technical documentation. Project maturity varies; the database connectors and WAL libraries are experimental and under active development.
 
 ## Key Features
-- Database Support: Support for various database types
+- Database connectors: experimental tools for PostgreSQL, MongoDB, MySQL, and Cassandra workflows
 - Storage Flexibility: Multiple storage options and configurations
-- Security Architecture: Enterprise-grade security with encryption and compliance
-- Dashboard: Web-based management interface
+- Recovery tooling: backup, transfer, verification, and recovery utilities; validate each workflow before production use
 - CLI Tools: Command-line interface for automation
 - API Integration: RESTful APIs for seamless integration
 
@@ -16,8 +15,7 @@ Resplix is a comprehensive data backup and recovery platform designed for modern
 - Dashboard: Web interface for monitoring and management
 
 ## Solutions
-- Enterprise: Solutions for large organizations
-- Sovereign: Data sovereignty and compliance solutions
+Read each project status notice and repository release notes before adoption. Rehearse backup, restore, and recovery using disposable data and verify results in the target environment.
 
 ## Documentation
 Comprehensive documentation available at /docs including CLI reference and setup guides.

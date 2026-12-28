@@ -13,6 +13,7 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
   const currentIndex = categoryPages.findIndex((entry) => entry.id === page.id);
   const prevPage = categoryPages[currentIndex - 1];
   const nextPage = categoryPages[currentIndex + 1];
+  const isExperimental = page.category === 'database-connectors' || page.id === 'wal';
 
   return (
     <div className="max-w-4xl py-8 px-4 sm:px-8 mx-auto">
@@ -31,6 +32,11 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
           {page.badge && (
             <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[#111827] dark:text-neutral-200 border border-[#e5e7eb] dark:border-[#1f2937]">
               {page.badge}
+            </span>
+          )}
+          {isExperimental && (
+            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
+              Experimental · Development
             </span>
           )}
           {page.license && (
@@ -67,6 +73,12 @@ export function DocView({ page, allPages, onSelectPage }: DocViewProps) {
           </div>
         )}
       </div>
+
+      {isExperimental && (
+        <aside className="mb-7 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/20 px-4 py-3 text-sm text-amber-950 dark:text-amber-100">
+          <strong>Development status.</strong> This project is experimental and under active development. APIs and operational behavior may change between releases. Rehearse against disposable data, validate restore and recovery procedures, and review the project repository before relying on it for production workloads.
+        </aside>
+      )}
 
       {page.headings.length > 1 && (
         <details className="xl:hidden mb-8 rounded-md border border-border p-4">
