@@ -1,4 +1,4 @@
-name: Deploy Resplix Docs to Cloudflare Pages
+name: Deploy Resplix Docs Worker
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages-production
+  group: resplix-docs-worker-production
   cancel-in-progress: true
 
 jobs:
@@ -23,10 +23,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Deploy production site
+      - name: Deploy Worker and bind docs.resplix.com
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=resplix-docs --branch=main
+          command: deploy
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
