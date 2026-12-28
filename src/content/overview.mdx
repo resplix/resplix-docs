@@ -1,11 +1,11 @@
 ---
 {
   "id": "overview",
-  "title": "Resplix developer documentation",
+  "title": "Resplix infrastructure projects",
   "slug": "overview",
   "category": "overview",
   "categoryLabel": "Documentation",
-  "summary": "Build, operate, and recover data infrastructure with Resplix open-source tools.",
+  "summary": "Open-source tools for data movement, backup, replication, and recovery, with networking primitives from Resplix.",
   "readTime": "",
   "order": 0,
   "aliases": [
@@ -15,10 +15,10 @@
 }
 ---
 
-## Build and protect
+## Data movement and recovery
 
 - [Storefront: Polyglot Storage Abstraction](/docs/storefront-overview)
-- [RadixIP](/docs/radixip-overview)
+- [Backup, relay, and restore](/docs/backup-recovery)
 
 ## Database connectors
 
@@ -37,3 +37,7 @@ The WAL libraries are also experimental and under active development; verify dur
 - [Write-ahead log](/docs/wal)
 - [Backup recovery contract](/docs/backup-recovery)
 - [Fault Harness](/docs/fault-harness)
+
+## Open-source infrastructure primitive
+
+[RadixIP](/docs/radixip-overview) is an independently useful networking project maintained by Resplix. It provides IP prefix lookup and request policy tools for applications and gRPC sidecars. It complements the data infrastructure work and can be adopted on its own.

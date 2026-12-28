@@ -12,10 +12,10 @@ interface SidebarProps {
 }
 
 const groups: { category: DocCategory; title: string }[] = [
-  { category: 'storefront', title: 'Storefront' },
-  { category: 'radixip', title: 'RadixIP' },
+  { category: 'storefront', title: 'Storage' },
   { category: 'database-connectors', title: 'Database connectors' },
-  { category: 'reliability', title: 'Reliability and recovery' },
+  { category: 'reliability', title: 'Reliability & recovery' },
+  { category: 'radixip', title: 'Networking' },
   { category: 'deployment', title: 'Deployment' },
 ];
 
@@ -32,7 +32,7 @@ export function Sidebar({ pages, activePageId, activeCategory, isMobileMenuOpen,
 
   const navigation = (id: string) => (
     <nav aria-label="Documentation" className="p-4 space-y-4">
-      <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold px-2">Product directory</Link>
+      <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold px-2">Documentation home</Link>
       <label htmlFor={id} className="sr-only">Filter navigation</label>
       <input id={id} type="search" value={filter} onChange={(event) => setFilter(event.target.value)}
         placeholder="Filter navigation" className="w-full rounded-md border border-border bg-background p-2 text-sm" />

@@ -1,24 +1,15 @@
-# Resplix - Data Backup and Recovery Platform
+# Resplix - Open-source Data Infrastructure
 
-## About
-Resplix is an early-stage infrastructure software project publishing open-source tools and technical documentation. Project maturity varies; the database connectors and WAL libraries are experimental and under active development.
+Resplix is an early-stage infrastructure software company focused on data movement, backup, replication, and recovery. It publishes open-source tools and technical documentation. Project maturity varies, so review each repository and release before adoption.
 
-## Key Features
-- Database connectors: experimental tools for PostgreSQL, MongoDB, MySQL, and Cassandra workflows
-- Storage Flexibility: Multiple storage options and configurations
-- Recovery tooling: backup, transfer, verification, and recovery utilities; validate each workflow before production use
-- CLI Tools: Command-line interface for automation
-- API Integration: RESTful APIs for seamless integration
+## Data infrastructure
+- Storefront provides storage abstraction and transfer tooling.
+- Backup, relay, and restore documentation covers durable artifact workflows and database-specific preparation.
 
-## Products
-- CLI: Command-line tools for backup operations
-- Dashboard: Web interface for monitoring and management
+## Open-source networking primitive
+- RadixIP is maintained by Resplix and provides IP prefix lookup, request policy, and rate limiting for applications and gRPC sidecars. It is independently usable.
 
-## Solutions
-Read each project status notice and repository release notes before adoption. Rehearse backup, restore, and recovery using disposable data and verify results in the target environment.
+## Experimental projects
+- The PostgreSQL, MongoDB, MySQL, and Cassandra connectors and Rust/Go WAL libraries are experimental and under active development. APIs and operational behavior may change. Rehearse on disposable data and validate restore and recovery before production use.
 
-## Documentation
-Comprehensive documentation available at /docs including CLI reference and setup guides.
-
-## Contact
-For more information, visit our website or contact our team.
+The docs index is available at `/docs/overview`. Project pages link to their GitHub repositories for source, issues, releases, and contribution instructions.

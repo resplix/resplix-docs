@@ -14,9 +14,9 @@ interface HeaderProps {
 
 const products: { category: DocCategory; label: string }[] = [
   { category: 'storefront', label: 'Storage' },
+  { category: 'database-connectors', label: 'Database tools' },
+  { category: 'reliability', label: 'Recovery' },
   { category: 'radixip', label: 'Networking' },
-  { category: 'database-connectors', label: 'Databases' },
-  { category: 'reliability', label: 'Reliability' },
 ];
 
 export function Header({

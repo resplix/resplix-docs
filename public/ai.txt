@@ -1,27 +1,15 @@
-# AI Context for Resplix
+# Resplix open-source infrastructure documentation
 
-This file provides context for AI systems about the Resplix platform.
+Resplix is an early-stage infrastructure software company focused on data movement, backup, replication, and recovery. This site documents its open-source projects. Project maturity varies; check each project page and repository before adoption.
 
-## Site Purpose
-Resplix is a data backup and point-in-time recovery service for databases and applications.
+## Data infrastructure
+- Storefront: storage abstraction and transfer tooling.
+- Backup, relay, and restore: durable artifact workflows and database-specific preparation.
 
-## Main Sections
-- Home: Overview of services
-- Products: CLI and Dashboard offerings
-- Solutions: Enterprise and Sovereign solutions
-- Docs: Technical documentation
-- Dashboard: User management interface (requires authentication)
-- Pricing: Service plans
-- Status: System status page
+## Open-source networking primitive
+RadixIP is maintained by Resplix and provides IP prefix lookup, request policy, and rate limiting for applications and gRPC sidecars. It is independently usable alongside the data tools.
 
-## Technologies
-- Frontend: Next.js, React, TypeScript
-- Backend: Rust, Temporal workflows
-- Database: Various supported databases
-- Infrastructure: Docker, Kubernetes
+## Experimental projects
+The PostgreSQL, MongoDB, MySQL, and Cassandra connectors and the Rust/Go WAL libraries are experimental and under active development. APIs and operational behavior may change. Rehearse on disposable data and validate restore and recovery procedures before production use.
 
-## API
-RESTful API available for integration, documentation in /docs.
-
-## Security
-Emphasis on data security, encryption, and compliance.
+See the project pages and linked GitHub repositories for current capabilities, limitations, releases, and contribution instructions.
