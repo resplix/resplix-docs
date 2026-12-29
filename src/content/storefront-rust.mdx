@@ -16,11 +16,13 @@
 }
 ---
 
-Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+## Published crates
+
+The Rust client is [`storefront-rs` 1.0.1](https://crates.io/crates/storefront-rs/1.0.1), with [`storefront-core` 0.1.1](https://crates.io/crates/storefront-core/0.1.1). Install the client with `cargo add storefront-rs@1.0.1` and enable the provider features your application needs.
 
 ## Configure a client
 
-The crate is `storefront-rs`, imported as `storefront_rs`. For this checkout, add `rust/storefront-rs` as a Cargo path dependency and enable the desired provider features. Construct `Config::new(Provider, bucket)`. Supply JSON credentials via `with_credentials` and configure `with_region`, `with_endpoint`, and `with_gcs_backend` as appropriate. Call `Client::new(config).await?`. Use `Client::with_resolver(config, Arc<dyn PathResolver>)` to override path resolution.
+The crate is `storefront-rs`, imported as `storefront_rs`. Construct `Config::new(Provider, bucket)`. Supply JSON credentials via `with_credentials` and configure `with_region`, `with_endpoint`, and `with_gcs_backend` as appropriate. Call `Client::new(config).await?`. Use `Client::with_resolver(config, Arc<dyn PathResolver>)` to override path resolution.
 
 ## Public methods
 

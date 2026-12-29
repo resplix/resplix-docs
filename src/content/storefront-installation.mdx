@@ -28,10 +28,20 @@ Use the [Go client API](/docs/storefront-go) or the [Rust client API](/docs/stor
 
 ## Dart binding [#dart]
 
-Use [the Dart source-build reference](/docs/storefront-dart).
+The Dart package is currently source-only; `storefront_dart` is not published on pub.dev. Use [the Dart source-build reference](/docs/storefront-dart).
 
-## Installing the client library [#package-managers]
+## Published packages [#published-packages]
 
-Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+Install a published package with its native package manager:
+
+| Runtime | Install |
+| --- | --- |
+| Go | `go get github.com/resplix/storefront/go@v1.0.0` |
+| Rust | `cargo add storefront-rs@1.0.1` (the crate depends on `storefront-core` `0.1.1`) |
+| Node.js | `npm install @resplix/storefront-node@1.0.1` |
+| Python | `python -m pip install storefront-py==0.1.0` |
+| C ABI | Download a Linux `.a` or `.so` from the [cabi-v1.0.0 release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0); build from source for other targets. |
+
+The Go tag exists on the module proxy, but its publish workflow's `go list` check failed because the tagged module has no `go.sum`. The module is published, while its pkg.go.dev indexing/build status still needs that checksum issue resolved. Dart/Flutter is available from the source tree only; it has not been published to pub.dev.
 
 The [Node](/docs/storefront-node), [Python](/docs/storefront-python), [C](/docs/storefront-c), [C++](/docs/storefront-cpp), and [Zig](/docs/storefront-zig) references identify their manifests, headers, and native build paths.

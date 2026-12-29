@@ -16,7 +16,9 @@
 }
 ---
 
-Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+## Published module
+
+Install with `go get github.com/resplix/storefront/go@v1.0.0`. The module is available through the [Go module proxy](https://proxy.golang.org/github.com/resplix/storefront/go/@v/v1.0.0.info). Its GitHub release is [go/v1.0.0](https://github.com/resplix/storefront/releases/tag/go/v1.0.0). The release workflow's `go list` check reported missing `go.sum` entries; pkg.go.dev indexing may therefore remain incomplete until the checksums are added in a follow-up release.
 
 ## Configure a client
 

@@ -36,4 +36,4 @@ For a verified move, copy the object first. Stat the destination through a clien
 
 The lifecycle service uses native restore when the adapter reports support. A native provider can report a pending state while bytes are rehydrated. Otherwise the managed path copies the object from the configured tier bucket into the hot bucket. Confirm availability with stat or read before handing the restored object to a consumer. The [runnable Go example](/docs/storefront-transfers#runnable-multipart-and-ranges) demonstrates an application-managed move, a failed destination copy, and a copy-back.
 
-Checkout baseline: [`06cab0ef944c`](https://github.com/resplix/storefront/tree/06cab0ef944c19c7407d74ebb04fa9e6d77380a2). The Storefront `go@v1.0.0` tag uses a component release name and its manifest declares a differently cased module path. The examples below target the lowercase module path in this checkout.
+This page describes the lifecycle behavior exposed by the current Storefront Go and Rust APIs.

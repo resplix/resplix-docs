@@ -5,7 +5,7 @@
   "slug": "storefront",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Store and move objects with Rust, Go, and native language bindings.",
+  "summary": "Store and move objects with Go, Rust, Node.js, Python, and native bindings.",
   "readTime": "6 min read",
   "badge": "Apache-2.0",
   "badgeVariant": "purple",
@@ -33,3 +33,16 @@ Storefront provides a common client for object storage backends and logical obje
 ## Multi-provider matrix [#supported-providers]
 
 See the [provider configuration and capability reference](/docs/storefront-providers). The native SDKs expose a broader API than the language bindings.
+
+## Packages and releases [#packages]
+
+| Runtime | Published package | Current version |
+| --- | --- | --- |
+| Go | [Go module](https://pkg.go.dev/github.com/resplix/storefront/go) | `v1.0.0` |
+| Rust | [`storefront-rs`](https://crates.io/crates/storefront-rs) and [`storefront-core`](https://crates.io/crates/storefront-core) | `1.0.1` / `0.1.1` |
+| Node.js | [`@resplix/storefront-node`](https://www.npmjs.com/package/@resplix/storefront-node) | `1.0.1` |
+| Python | [`storefront-py`](https://pypi.org/project/storefront-py/) | `0.1.0` |
+| C ABI | [GitHub release assets](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) | `cabi-v1.0.0` |
+| Dart / Flutter | [Source package](https://github.com/resplix/storefront/tree/main/bindings/dart) | `0.5.0` in `pubspec.yaml`; not published to pub.dev |
+
+Go's module is available from the Go module proxy. Its `go/v1.0.0` workflow check reported missing `go.sum` entries, so consult the [Go API page](/docs/storefront-go) for that status before relying on pkg.go.dev indexing. The Dart manifest is in the repository, but `storefront_dart` does not currently have a pub.dev listing.
