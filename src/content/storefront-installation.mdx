@@ -28,20 +28,51 @@ Use the [Go client API](/docs/storefront-go) or the [Rust client API](/docs/stor
 
 ## Dart binding [#dart]
 
-The Dart package is currently source-only; `storefront_dart` is not published on pub.dev. Use [the Dart source-build reference](/docs/storefront-dart).
+[`storefront_dart` 0.5.0 is published on pub.dev](https://pub.dev/packages/storefront_dart). The package does not bundle the native C ABI library; see [the Dart binding reference](/docs/storefront-dart) for platform setup.
 
 ## Published packages [#published-packages]
 
-Install a published package with its native package manager:
+Install the published packages with the package manager you use:
 
-| Runtime | Install |
-| --- | --- |
-| Go | `go get github.com/resplix/storefront/go@v1.0.0` |
-| Rust | `cargo add storefront-rs@1.0.1` (the crate depends on `storefront-core` `0.1.1`) |
-| Node.js | `npm install @resplix/storefront-node@1.0.1` |
-| Python | `python -m pip install storefront-py==0.1.0` |
-| C ABI | Download a Linux `.a` or `.so` from the [cabi-v1.0.0 release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0); build from source for other targets. |
+### Go
 
-The Go tag exists on the module proxy, but its publish workflow's `go list` check failed because the tagged module has no `go.sum`. The module is published, while its pkg.go.dev indexing/build status still needs that checksum issue resolved. Dart/Flutter is available from the source tree only; it has not been published to pub.dev.
+```bash
+go get github.com/resplix/storefront/go@v1.0.0
+```
+
+### Rust
+
+```bash
+cargo add storefront-rs@1.0.1
+```
+
+`storefront-rs` depends on `storefront-core` 0.1.1.
+
+### Node.js
+
+```bash
+npm install @resplix/storefront-node@1.0.1
+pnpm add @resplix/storefront-node@1.0.1
+bun add @resplix/storefront-node@1.0.1
+```
+
+### Python
+
+```bash
+python -m pip install storefront-py==0.1.0
+```
+
+### Dart and Flutter
+
+```bash
+dart pub add storefront_dart:^0.5.0
+flutter pub add storefront_dart:^0.5.0
+```
+
+### C ABI
+
+Download a Linux `.a` or `.so` from the [cabi-v1.0.0 release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0); build from source for other targets.
+
+The Go module is available from the module proxy. Its publish workflow's `go list` check reported missing `go.sum` entries, so pkg.go.dev indexing may remain incomplete until a follow-up release adds those checksums. The Dart wrapper requires a matching native library at runtime; the pub package does not bundle one.
 
 The [Node](/docs/storefront-node), [Python](/docs/storefront-python), [C](/docs/storefront-c), [C++](/docs/storefront-cpp), and [Zig](/docs/storefront-zig) references identify their manifests, headers, and native build paths.

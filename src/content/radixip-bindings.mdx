@@ -21,10 +21,17 @@
 
 ## Install the binding [#install-bindings]
 
-The binding releases ship separately. Select a package for your platform and architecture.
+The language bindings are available from npm and PyPI. Use the package manager you already have:
 
-- Python targets the [Python wheel 1.3.1 release](https://github.com/resplix/radixip/releases/tag/python-wheel-v1.3.1). Install the matching wheel with pip in a compatible interpreter environment.
-- Node targets the [Node addon 1.1.1 release](https://github.com/resplix/radixip/releases/tag/node-addon-v1.1.1). Check the release's platform package and Node ABI support.
+```bash
+npm install radixip@1.1.1
+pnpm add radixip@1.1.1
+bun add radixip@1.1.1
+python -m pip install radixip==1.3.1
+```
+
+The [Python 1.3.1 release](https://pypi.org/project/radixip/1.3.1/) and [Node 1.1.1 package](https://www.npmjs.com/package/radixip) provide their platform-specific native builds. Check the package's supported Python platforms or Node ABI before selecting a deployment target.
+
 - The [C/C++ v1.3.1 release](https://github.com/resplix/radixip/releases/tag/c-lib-v1.3.1) provides native headers and libraries.
 
 ## Configure a local rate limit [#configure-policy]

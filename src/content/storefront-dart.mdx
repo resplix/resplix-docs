@@ -17,7 +17,7 @@
 
 ## Version and source
 
-The Dart manifest declares `storefront_dart` version `0.5.0`, but that package is not published on [pub.dev](https://pub.dev/packages/storefront_dart). Use the checked-in [binding sources](https://github.com/resplix/storefront/tree/main/bindings/dart) and build a matching native library from the C ABI crate.
+[`storefront_dart` 0.5.0 is available on pub.dev](https://pub.dev/packages/storefront_dart/versions/0.5.0). Add it to a Dart or Flutter project with `dart pub add storefront_dart:^0.5.0` or `flutter pub add storefront_dart:^0.5.0`. The package contains the FFI wrapper but does not bundle the native C ABI library. Build or download a matching library and pass its path through `libPath` when initializing the client. The [binding source](https://github.com/resplix/storefront/tree/main/bindings/dart) documents the platform-specific filenames.
 
 ## Operations and setup
 

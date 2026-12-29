@@ -21,7 +21,7 @@ Supply [the shared policy file](/docs/radixip-http#shared-policy). gRPC status h
 
 ## Go unary and streaming interceptors
 
-Go checkout baseline: [`f72ba70aa1b0`](https://github.com/resplix/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+The Go engine is published at [`github.com/resplix/radixip/lib/go/engine` v0.1.1](https://pkg.go.dev/github.com/resplix/radixip/lib/go/engine). Add the gRPC interceptor module with `go get github.com/resplix/radixip/lib/go/adapters/grpc-interceptor@v0.1.1`.
 
 ```go {"source": "radixip/grpc-server.go", "label": "grpc-server.go"}
 ```

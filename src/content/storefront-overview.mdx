@@ -43,6 +43,6 @@ See the [provider configuration and capability reference](/docs/storefront-provi
 | Node.js | [`@resplix/storefront-node`](https://www.npmjs.com/package/@resplix/storefront-node) | `1.0.1` |
 | Python | [`storefront-py`](https://pypi.org/project/storefront-py/) | `0.1.0` |
 | C ABI | [GitHub release assets](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) | `cabi-v1.0.0` |
-| Dart / Flutter | [Source package](https://github.com/resplix/storefront/tree/main/bindings/dart) | `0.5.0` in `pubspec.yaml`; not published to pub.dev |
+| Dart / Flutter | [`storefront_dart`](https://pub.dev/packages/storefront_dart) | `0.5.0` |
 
-Go's module is available from the Go module proxy. Its `go/v1.0.0` workflow check reported missing `go.sum` entries, so consult the [Go API page](/docs/storefront-go) for that status before relying on pkg.go.dev indexing. The Dart manifest is in the repository, but `storefront_dart` does not currently have a pub.dev listing.
+Go's module is available from the Go module proxy. Its `go/v1.0.0` workflow check reported missing `go.sum` entries, so consult the [Go API page](/docs/storefront-go) for that status before relying on pkg.go.dev indexing. The Dart package requires a matching native C ABI library at runtime; it does not bundle one.

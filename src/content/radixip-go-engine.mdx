@@ -15,7 +15,11 @@
 }
 ---
 
-Go checkout baseline: [`f72ba70aa1b0`](https://github.com/resplix/radixip/tree/f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f). Use the source checkout until the matching versions are confirmed on pkg.go.dev.
+The engine package is published as [`github.com/resplix/radixip/lib/go/engine` v0.1.1](https://pkg.go.dev/github.com/resplix/radixip/lib/go/engine). Add it to a Go module with:
+
+```bash
+go get github.com/resplix/radixip/lib/go/engine@v0.1.1
+```
 
 ## Construction and tree selection
 
@@ -44,17 +48,13 @@ Parse prefixes with `net.ParseCIDR` and check errors. Parse addresses with `net.
 
 ## Runnable example
 
-Save the file as `main.go` in a new Go module. Set the replacement path to the pinned RadixIP checkout.
+Save the file as `main.go` in a new Go module and install the published engine package.
 
 ```bash
 go mod init example.com/radixip-quickstart
-go mod edit -require=github.com/resplix/radixip/lib/go/engine@v0.0.0
-go mod edit -replace=github.com/resplix/radixip/lib/go/engine=/path/to/radixip/lib/go/engine
-go mod tidy
+go get github.com/resplix/radixip/lib/go/engine@v0.1.1
 go run .
 ```
-
-The docs checker prepares dependencies and runs this file against a sibling checkout.
 
 ```go {"source": "radixip/engine.go", "label": "engine.go"}
 ```

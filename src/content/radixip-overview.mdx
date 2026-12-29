@@ -33,6 +33,28 @@ RadixIP stores IPv4 and IPv6 CIDRs and returns the metadata for the longest matc
 
 To enforce limits at the request boundary, use [policy YAML](/docs/radixip-policy) with the [HTTP integrations](/docs/radixip-http) or [a gRPC sidecar](/docs/radixip-kubernetes).
 
+## Install RadixIP [#install]
+
+The core engines are published to the usual language registries:
+
+| Ecosystem | Package | Current version |
+| --- | --- | --- |
+| Go | [`github.com/resplix/radixip/lib/go/engine`](https://pkg.go.dev/github.com/resplix/radixip/lib/go/engine) | `v0.1.1` |
+| Rust | [`radixip_rs`](https://crates.io/crates/radixip_rs) | `1.2.2` |
+| Node.js | [`radixip`](https://www.npmjs.com/package/radixip) | `1.1.1` |
+| Python | [`radixip`](https://pypi.org/project/radixip/) | `1.3.1` |
+
+```bash
+go get github.com/resplix/radixip/lib/go/engine@v0.1.1
+cargo add radixip_rs@1.2.2
+npm install radixip@1.1.1
+pnpm add radixip@1.1.1
+bun add radixip@1.1.1
+python -m pip install radixip==1.3.1
+```
+
+For language-specific APIs and framework bindings, see the [Go engine](/docs/radixip-go-engine), [Rust engine](/docs/radixip-rust-engine), and [Node/Python/C bindings](/docs/radixip-bindings) references.
+
 ## Engine Micro-Benchmark Comparison [#radixip-benchmarks-preview]
 
 See the [benchmark methodology](https://github.com/resplix/radixip/blob/main/docs/guides/benchmark-methodology.md), [reproduction commands](https://github.com/resplix/radixip/blob/main/docs/guides/benchmarking.md), and [benchmark workflow results](https://github.com/resplix/radixip/actions/workflows/benchmarks.yml).
