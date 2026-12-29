@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: Mwangi-Derrick/radixip
+          repository: resplix/radixip
           ref: f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f
           path: sdk/radixip
           persist-credentials: false
@@ -59,17 +59,15 @@ jobs:
           cache: false
       - name: Set up a disposable S3 endpoint
         run: |
-          docker run --detach --name docs-minio --publish 127.0.0.1:9000:9000 \
-            --env MINIO_ROOT_USER=docs-test --env MINIO_ROOT_PASSWORD=docs-test-password \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
-          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:9000/minio/health/ready
-          docker run --rm --network host --env MC_HOST_docs=http://docs-test:docs-test-password@127.0.0.1:9000 \
-            minio/mc:RELEASE.2025-04-16T18-13-26Z mb docs/hot docs/archive
+          docker run --detach --name docs-s3mock --publish 127.0.0.1:9090:9090 \
+            --env COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=hot,archive \
+            adobe/s3mock:5.2.3
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:9090/favicon.ico
       - name: Compile Go examples and exercise disposable services
         run: bash scripts/check-go-examples.sh sdk/radixip sdk/storefront
         env:
           DOCS_TEST_REDIS: redis://127.0.0.1:6379/0
-          DOCS_TEST_S3: http://127.0.0.1:9000
+          DOCS_TEST_S3: http://127.0.0.1:9090
           AWS_ACCESS_KEY_ID: docs-test
           AWS_SECRET_ACCESS_KEY: docs-test-password
       - name: Lint and render both sidecars
@@ -95,7 +93,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: Mwangi-Derrick/radixip
+          repository: resplix/radixip
           ref: f72ba70aa1b0d08bf0319ade9a9bb8da98953b9f
           path: sdk/radixip
           persist-credentials: false
