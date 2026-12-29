@@ -34,3 +34,5 @@ make verify
 ## Cutover and recovery [#cutover]
 
 After live snapshot migration, catch up from the recorded GTID anchor. Pause source writes and record the final GTID set, then run binlog-stream --until-gtid and verify --at-gtid with the same state directory. Use a fresh baseline if the live read view was lost or required GTIDs have been purged.
+
+> **Documentation TODO:** Add the tested MySQL 8.4 patch versions, minimum source grants for snapshot and binlog access, and exact GTID/binlog prerequisites for each migration command.

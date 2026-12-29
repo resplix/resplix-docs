@@ -12,7 +12,7 @@
     "wal",
     "backup-recovery"
   ],
-  "order": 160,
+  "order": 170,
   "aliases": [
     "/sentinel-io"
   ]
@@ -30,3 +30,5 @@ cargo add resplix-sentinel-io
 ## Integration [#integration]
 
 Use the library’s signal and watcher APIs at the application boundary. Let the application decide whether to pause intake, drain, or persist a checkpoint. Consult the repository for the platform support of each detector.
+
+> **Documentation TODO:** Add the supported operating-system and signal matrix, each watcher’s event payload and shutdown behavior, and one runnable example that reacts to a detected failure.

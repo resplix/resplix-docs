@@ -1,6 +1,6 @@
 # Resplix documentation
 
-Run `npm install` and `npm run dev`. Build to `dist` with `npm run build`. Deployment uses the Cloudflare Pages static asset configuration.
+Use Node.js 22 or newer. Run `npm ci` and `npm run dev` for local development. Build to `dist` with `npm run build`; deploy the Worker with static assets using `npx wrangler@4 deploy`.
 
 ## Edit
 
@@ -19,4 +19,4 @@ Set the fence language to enable syntax highlighting, for example `.env`, `yaml`
 
 - Run `npm run typecheck` and `npm run check:docs` to validate the build, page IDs, headings, internal links, and legacy routes.
 - Install Chromium with `npx playwright install chromium` and run `npm run test:browser` against the built site.
-- Run `bash scripts/check-go-examples.sh ../radixip ../storefront` and `bash scripts/check-rust-examples.sh ../radixip ../storefront` with the pinned sibling source checkouts. The Go script uses local temporary files by default. Set `DOCS_TEST_REDIS` for Redis and `DOCS_TEST_S3` for a disposable compatible storage endpoint. The workflow provisions those services and their test buckets.
+- Run `bash scripts/check-go-examples.sh ../radixip ../storefront` and `bash scripts/check-rust-examples.sh ../radixip ../storefront` with the pinned sibling source checkouts. The Go script uses local temporary files by default. Set `DOCS_TEST_REDIS` for Redis and `DOCS_TEST_S3` for a disposable S3-compatible endpoint with `hot` and `archive` buckets; the workflow provisions these services.

@@ -5,9 +5,9 @@
   "slug": "storefront/installation",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Choose the SDK or native binding and use its matching source or package.",
+  "summary": "Install a published Storefront package or build a native binding from source.",
   "readTime": "3 min read",
-  "badge": "6 Runtimes",
+  "badge": "5 Registries",
   "badgeVariant": "info",
   "githubRepo": "https://github.com/resplix/storefront",
   "license": "Apache-2.0",
@@ -22,19 +22,13 @@
 }
 ---
 
-## Call a path helper [#binding-quickstarts]
+The commands below install the current published versions. Versions were checked against their registries on December 29, 2026; use the registry page for later releases.
 
-Use the [Go client API](/docs/storefront-go) or the [Rust client API](/docs/storefront-rust) for native SDK examples and their path resolvers.
-
-## Dart binding [#dart]
-
-[`storefront_dart` 0.5.0 is published on pub.dev](https://pub.dev/packages/storefront_dart). The package does not bundle the native C ABI library; see [the Dart binding reference](/docs/storefront-dart) for platform setup.
-
-## Published packages [#package-managers]
-
-Install the published packages with the package manager you use:
+## Install a package [#package-managers]
 
 ### Go
+
+Requires Go 1.27.1 or newer, matching the published module's `go` directive.
 
 ```bash
 go get github.com/resplix/storefront/go@v1.0.0
@@ -42,11 +36,13 @@ go get github.com/resplix/storefront/go@v1.0.0
 
 ### Rust
 
+Requires stable Rust with 2021 edition support.
+
 ```bash
 cargo add storefront-rs@1.0.1
 ```
 
-`storefront-rs` depends on `storefront-core` 0.1.1.
+`storefront-rs` uses `storefront-core` 0.1.1. Enable the optional `drive`, `dropbox`, or `onedrive` Cargo feature only when you need that provider.
 
 ### Node.js
 
@@ -58,21 +54,25 @@ bun add @resplix/storefront-node@1.0.1
 
 ### Python
 
+The published wheel currently targets CPython 3.12 on manylinux x86_64. Other platforms may need a source build; see the [Python binding guide](/docs/storefront-python).
+
 ```bash
 python -m pip install storefront-py==0.1.0
 ```
 
-### Dart and Flutter
+### Dart and Flutter [#dart]
+
+The package contains the Dart FFI wrapper. It does not include the native C ABI library; see the [Dart binding guide](/docs/storefront-dart) for loading and packaging that library.
 
 ```bash
 dart pub add storefront_dart:^0.5.0
 flutter pub add storefront_dart:^0.5.0
 ```
 
-### C ABI
+## Native bindings [#binding-quickstarts]
 
-Download a Linux `.a` or `.so` from the [cabi-v1.0.0 release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0); build from source for other targets.
+The [C ABI release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) provides Linux static (`.a`) and shared (`.so`) libraries. Build from the [C ABI source](https://github.com/resplix/storefront/tree/main/bindings/cabi) for other targets and pair the header with a library from the same release or source revision.
 
-The Go module is available from the module proxy. Its publish workflow's `go list` check reported missing `go.sum` entries, so pkg.go.dev indexing may remain incomplete until a follow-up release adds those checksums. The Dart wrapper requires a matching native library at runtime; the pub package does not bundle one.
+The Node and Python packages wrap the C ABI. The [Node](/docs/storefront-node), [Python](/docs/storefront-python), [C](/docs/storefront-c), [C++](/docs/storefront-cpp), and [Zig](/docs/storefront-zig) references describe their operations and native build requirements.
 
-The [Node](/docs/storefront-node), [Python](/docs/storefront-python), [C](/docs/storefront-c), [C++](/docs/storefront-cpp), and [Zig](/docs/storefront-zig) references identify their manifests, headers, and native build paths.
+Start with the [Go and Rust quickstart](/docs/storefront-quickstart), then read the [provider capability matrix](/docs/storefront-providers) before selecting storage operations.

@@ -1,14 +1,14 @@
 ---
 {
   "id": "deployment-guide",
-  "title": "Deployment & Subdomain Setup",
+  "title": "Deployment: Cloudflare Worker",
   "slug": "deployment",
   "category": "deployment",
   "categoryLabel": "Deployment",
-  "summary": "Build and deploy the Vite documentation on Cloudflare Pages.",
-  "readTime": "4 min read",
-  "badge": "Ops Guide",
-  "badgeVariant": "info",
+  "summary": "Build the static documentation assets and deploy them with Wrangler to docs.resplix.com.",
+  "readTime": "3 min read",
+  "badge": "How-to guide",
+  "badgeVariant": "success",
   "githubRepo": "https://github.com/resplix/resplix-docs",
   "license": "Apache-2.0",
   "relatedPages": [
@@ -23,18 +23,31 @@
 }
 ---
 
-## Deploy to Cloudflare Pages [#cloudflare-deployment]
+This repository deploys as a Cloudflare Worker with static assets. The Worker serves the Vite build and handles the SPA fallback for documentation routes. It is not a classic Cloudflare Pages project.
 
-Install the npm dependencies and run `npm run build`. The build downloads the versioned public `radixip-wasm-playground` package and places its JS and WASM files in Vite's source asset graph so the browser module and WASM binary are bundled correctly. Pin the package with `RADIXIP_WASM_VERSION` for production. When developing alongside the RadixIP checkout, set `RADIXIP_SOURCE` to build directly from that source; this path needs Rust's `wasm32-unknown-unknown` target and `wasm-pack`. Point the Pages build output at `dist`. The site uses the Pages single-page application fallback so deep links can load the client router. Do not add a root `404.html` while using that fallback.
+## Build and verify [#build]
 
-Cloudflare Pages uses the normal static build command `npm run build`; it does not need Rust or a Worker for lookups. For local development alongside the sibling `../radixip` checkout, set `RADIXIP_SOURCE=../radixip` to build from that source. For a deployment to an existing project, run the following after authenticating Wrangler.
+Use Node.js 22 or newer and npm. From the repository root:
 
 ```bash
-npx wrangler pages deploy dist --project-name=resplix-docs
+npm ci
+npm run typecheck
+npm run check:docs
+npm run build
 ```
 
-Use the Pages project's **Custom domains** settings to attach `docs.resplix.com`. Preview a legacy route and a direct heading link before promoting a deployment. Requests served as static assets do not invoke a Worker or Pages Function.
+`check:docs` validates MDX metadata, route aliases, heading anchors, and internal links. `build` also bundles the versioned `radixip-wasm-playground` assets. The workflow pins `RADIXIP_WASM_VERSION`; when developing beside a RadixIP checkout, set `RADIXIP_SOURCE=../radixip` to build from source. That source path needs Rust, `wasm32-unknown-unknown`, and `wasm-pack`.
 
-## Rendering choice
+## Deploy with Wrangler [#cloudflare-deployment]
 
-The Vite build serves client-rendered documentation and browser-based search and simulations. Build-time prerendering can add complete initial HTML for crawlers and previews while retaining static asset delivery. Request-time SSR would introduce Worker request and CPU usage. See [Cloudflare Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/) and [routing behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/).
+The repository's [`wrangler.jsonc`](https://github.com/resplix/resplix-docs/blob/main/wrangler.jsonc) names the Worker, points its assets at `dist`, enables the SPA fallback, and binds `docs.resplix.com` as a custom domain. Authenticate Wrangler with an account token that can edit Workers and the `resplix.com` zone, then deploy:
+
+```bash
+npx wrangler@4 deploy
+```
+
+GitHub Actions runs the same build and deploy command on pushes to `main`. After a deploy, open a direct docs route and a heading link to confirm deep-link fallback and fragment navigation.
+
+## Rendering and requests [#rendering]
+
+The site renders documentation in the browser and serves search and interactive simulations from static assets. No request-time Worker handler is needed for page rendering. Build-time prerendering could improve initial HTML for crawlers and previews while retaining static delivery; request-time SSR would add runtime work.

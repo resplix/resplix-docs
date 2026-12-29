@@ -2,31 +2,74 @@
 {
   "id": "storefront-dart",
   "slug": "storefront-dart",
-  "title": "Storefront: Dart binding",
+  "title": "Storefront: Dart and Flutter binding",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Build or load the Dart binding and use the operations it exposes.",
+  "summary": "Load the native C ABI from Dart, transfer bytes, and release native resources safely.",
+  "badge": "Dart FFI",
+  "badgeVariant": "info",
   "order": 51,
   "githubRepo": "https://github.com/resplix/storefront",
   "relatedPages": [
     "storefront-installation",
-    "storefront-rust"
+    "storefront-c"
   ]
 }
 ---
 
-## Version and source
+## Install the package
 
-[`storefront_dart` 0.5.0 is available on pub.dev](https://pub.dev/packages/storefront_dart/versions/0.5.0). Add it to a Dart or Flutter project with `dart pub add storefront_dart:^0.5.0` or `flutter pub add storefront_dart:^0.5.0`. The package contains the FFI wrapper but does not bundle the native C ABI library. Build or download a matching library and pass its path through `libPath` when initializing the client. The [binding source](https://github.com/resplix/storefront/tree/main/bindings/dart) documents the platform-specific filenames.
+[`storefront_dart` 0.5.0](https://pub.dev/packages/storefront_dart/versions/0.5.0) requires Dart SDK `>=3.0.0 <4.0.0`. Add it to a Dart or Flutter project:
 
-## Operations and setup
+```bash
+dart pub add storefront_dart:^0.5.0
+# or
+flutter pub add storefront_dart:^0.5.0
+```
 
-Build the dynamic library from the pinned checkout, then resolve the Dart dependencies.
+This is a Dart FFI package, not a Flutter plugin. The pub package contains the wrapper only; it does not bundle or build the native library.
+
+## Build or obtain the native library
+
+The [`cabi-v1.0.0` release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) provides a Linux x86_64 shared library named `libstorefront_cabi.so` (and a static `.a` library). To build the dynamic library for the current host from a Storefront checkout:
 
 ```bash
 cargo build --release --manifest-path bindings/cabi/Cargo.toml
-cd bindings/dart
-dart pub get
 ```
 
-The checked-in `example/smoke_test.dart` hard-codes the Windows DLL filename. On Windows, run it with `dart run example/smoke_test.dart` from `bindings/dart`. On Linux or macOS, pass the absolute path to `libstorefront_cabi.so` or `libstorefront_cabi.dylib` through `libPath` when calling `StorefrontClient.init` or the static path helpers. The Dart wrapper exposes initialization, byte upload and download, deletion, existence checks, presigning, and path helpers. Use `dispose` to release the client handle when finished. Flutter packaging needs to bundle the correct native library for the target device.
+The Dart wrapper’s default library names are `storefront_cabi.dll` on Windows, `libstorefront_cabi.so` on Linux, and `libstorefront_cabi.dylib` on macOS. Release assets currently cover Linux x86_64; build the C ABI source for Windows or macOS. Android and iOS binaries and Flutter plugin packaging are not included in 0.5.0. A Flutter app targeting those platforms must package a compatible native library itself and supply a path that the app can load.
+
+## Use the client
+
+Pass `libPath` when the library is not discoverable by its default filename. The example below uses the local provider and a caller-owned path:
+
+```dart
+import 'dart:typed_data';
+import 'package:storefront_dart/storefront_dart.dart';
+
+Future<void> main() async {
+  final client = StorefrontClient.initWithParams(
+    provider: 'local',
+    bucket: 'demo',
+    credentialsJson: '{"base_path":"./storefront-data"}',
+    libPath: '/absolute/path/to/libstorefront_cabi.so',
+  );
+
+  const path = 'demo-user/uploads/hello.txt';
+  try {
+    await client.upload(path, Uint8List.fromList('hello'.codeUnits));
+    final bytes = await client.download(path);
+    if (String.fromCharCodes(bytes) != 'hello') {
+      throw StateError('Downloaded bytes did not match');
+    }
+    print('uploaded and read back ${bytes.length} bytes');
+    await client.delete(path);
+  } finally {
+    client.dispose();
+  }
+}
+```
+
+`upload` and `download` are buffered byte operations. `uploadMultipart` accepts a complete `Uint8List` and a part size in MiB; it does not provide a streaming Dart interface. Call `dispose` once when finished so the native client and its runtime are released.
+
+For the full native ownership contract and C build example, see the [C ABI reference](/docs/storefront-c).

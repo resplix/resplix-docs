@@ -2,25 +2,33 @@
 {
   "id": "storefront-cpp",
   "slug": "storefront-cpp",
-  "title": "Storefront: C++ binding",
+  "title": "Storefront: C++ binding status",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Build or load the C++ binding and use the operations it exposes.",
+  "summary": "Use the released C ABI from C++ and check the current status of the C++ wrapper.",
+  "badge": "C++20 · Preview",
+  "badgeVariant": "warning",
   "order": 49,
   "githubRepo": "https://github.com/resplix/storefront",
   "relatedPages": [
     "storefront-installation",
-    "storefront-rust"
+    "storefront-c"
   ]
 }
 ---
 
-## Version and source
+## C ABI from C++
 
-The C++ wrapper ships with the [cabi-v1.0.0 release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0). The release includes Linux static (`.a`) and shared (`.so`) libraries. The reference below follows the checked-in [binding sources](https://github.com/resplix/storefront/tree/main/bindings/cabi).
+The [`cabi-v1.0.0` release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) includes the Linux x86_64 C ABI library. C++ applications can call that ABI with a C++20 compiler. Include `storefront.h` inside an `extern "C"` block so the C++ compiler uses the exported C symbol names:
 
-## Operations and setup
+```cpp
+extern "C" {
+#include "storefront.h"
+}
+```
 
-Build the C ABI crate, include `storefront.hpp` in a C++20 project, and link the matching native library. The `storefront::Client` wrapper owns the native handle and provides upload, buffered download, exists, delete, presign, and path helpers. The wrapper converts native failures into `storefront::Error` and releases temporary native allocations. `storefront::capabilities()` reports provider families compiled into the library.
+Use the C API ownership rules: free clients with `sf_client_free`, downloaded buffers with `sf_bytes_free`, returned strings with `sf_string_free`, and errors with `sf_error_free`. The [C ABI reference](/docs/storefront-c) has a complete compile-and-run example.
 
-At this checkout, the C++ header aliases `ErrorHandle` to the undefined `sf_error` type. The C header declares `SfError`. Use the C header from C++ until a matching wrapper fix is available.
+## C++ wrapper status
+
+The header-only `storefront.hpp` wrapper is not buildable in release `cabi-v1.0.0`: it aliases `ErrorHandle` to the undefined `sf_error` type, while the C header declares `struct SfError`. The generated C header also needs a C++ linkage guard when included directly. Use `storefront.h` from C++ with the `extern "C"` wrapper above until a corrected C++ wrapper release is available.

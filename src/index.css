@@ -194,11 +194,27 @@
 }
 
 @layer components {
-  .docs-home > ul {
-    @apply grid list-none gap-3 pl-0 sm:grid-cols-2;
+  .docs-home-grid {
+    @apply mb-8 grid gap-3 sm:grid-cols-2;
   }
 
-  .docs-home > ul a {
-    @apply block rounded-lg border border-border bg-card px-4 py-3 font-semibold no-underline hover:border-primary hover:text-primary transition-colors;
+  .docs-home .docs-home-card {
+    @apply flex min-h-44 flex-col items-start gap-2 rounded-xl border border-border bg-card p-5 text-foreground no-underline transition-colors hover:border-primary;
+  }
+
+  .docs-home .docs-home-card-kicker {
+    @apply text-xs font-semibold uppercase tracking-wide text-primary;
+  }
+
+  .docs-home .docs-home-card strong {
+    @apply text-base font-semibold;
+  }
+
+  .docs-home .docs-home-card > span:not(.docs-home-card-kicker):not(.docs-home-card-action) {
+    @apply text-sm leading-6 text-muted-foreground;
+  }
+
+  .docs-home .docs-home-card-action {
+    @apply mt-auto pt-2 text-sm font-semibold text-primary;
   }
 }

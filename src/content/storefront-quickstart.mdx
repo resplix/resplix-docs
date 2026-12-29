@@ -5,15 +5,16 @@
   "slug": "storefront/quick-start",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Store and read an object using the local provider.",
+  "summary": "Install a published client, write an object to local storage, read it back, and delete it.",
   "readTime": "5 min read",
   "badge": "Tutorial",
   "badgeVariant": "success",
   "githubRepo": "https://github.com/resplix/storefront",
   "license": "Apache-2.0",
   "relatedPages": [
+    "storefront-installation",
     "storefront-path-schema",
-    "storefront-lifecycle"
+    "storefront-providers"
   ],
   "order": 30,
   "aliases": [
@@ -22,38 +23,45 @@
 }
 ---
 
-## Initialize a storage client [#step-1-init]
+This tutorial uses the local provider, so it needs no cloud account or credentials. Create a small project in either language, install the published client, then copy the matching example into the file shown.
 
-The examples below use the current Storefront API. For published package versions and install commands, see [Installation & Bindings](/docs/storefront-installation).
+## Go [#step-1-init]
 
-Use the local provider without cloud credentials. Each example creates a temporary directory, stores and reads an object, checks metadata, and deletes it.
-
-### Go
-
-Save the file as `main.go` in a new Go module. Set the replacement path to the pinned Storefront checkout.
+Create a module and install Storefront Go `v1.0.0`:
 
 ```bash
+mkdir storefront-quickstart && cd storefront-quickstart
 go mod init example.com/storefront-quickstart
-go mod edit -require=github.com/resplix/storefront/go@v0.0.0
-go mod edit -replace=github.com/resplix/storefront/go=/path/to/storefront/go
-go mod tidy
-go run .
+go get github.com/resplix/storefront/go@v1.0.0
 ```
 
-```go {"source": "storefront/local.go", "label": "local.go"}
+Save the example as `main.go` and run it with `go run .`:
+
+```go {"source": "storefront/local.go", "label": "main.go"}
 ```
 
-### Rust
+The program writes `hello`, reads it back, checks the bytes, prints object metadata, and deletes the object.
 
-Save the file as `src/main.rs` in an edition 2021 Cargo project. Add the dependencies below and run `cargo run`.
+## Rust
 
-```toml
-[dependencies]
-storefront-rs = { path = "/path/to/storefront/rust/storefront-rs" }
-serde_json = "1"
-tempfile = "3"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+Create a Cargo project and add the published client plus the example's direct dependencies:
+
+```bash
+cargo new storefront-quickstart
+cd storefront-quickstart
+cargo add storefront-rs@1.0.1 serde_json tempfile
+cargo add tokio --features macros,rt-multi-thread
 ```
 
-```rust {"source": "storefront/local.rs", "label": "local.rs"}
+Replace `src/main.rs` with the example and run `cargo run`:
+
+```rust {"source": "storefront/local.rs", "label": "src/main.rs"}
 ```
+
+The program writes and reads `hello`, prints object metadata, then deletes the object. For package commands in other runtimes, see [Installation & Bindings](/docs/storefront-installation).
+
+## Next steps
+
+- Choose a cloud backend and its credentials in the [provider guide](/docs/storefront-providers).
+- Read the [path schema](/docs/storefront-path-schema) before persisting generated object keys.
+- Review [multipart uploads and ranged reads](/docs/storefront-transfers) for larger objects.

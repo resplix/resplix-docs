@@ -5,7 +5,7 @@
   "slug": "overview",
   "category": "overview",
   "categoryLabel": "Documentation",
-  "summary": "Open-source tools for data movement, backup, replication, and recovery, with networking primitives from Resplix.",
+  "summary": "Start with a working example, then find task guides, API references, and architecture notes for Resplix projects.",
   "readTime": "",
   "order": 0,
   "aliases": [
@@ -15,29 +15,59 @@
 }
 ---
 
-## Data movement and recovery
+## Start with a quickstart
 
-- [Storefront: Polyglot Storage Abstraction](/docs/storefront-overview)
-- [Backup, relay, and restore](/docs/backup-recovery)
+<div className="docs-home-grid">
+  <a className="docs-home-card" href="/docs/storefront-quickstart">
+    <span className="docs-home-card-kicker">Tutorial · Storage</span>
+    <strong>Store your first object</strong>
+    <span>Use the local provider with Go or Rust. No cloud account or credentials needed.</span>
+    <span className="docs-home-card-action">Open Storefront quickstart →</span>
+  </a>
+  <a className="docs-home-card" href="/docs/radixip-quickstart">
+    <span className="docs-home-card-kicker">Tutorial · Networking</span>
+    <strong>Match an IP prefix</strong>
+    <span>Install the Go or Rust engine and check IPv4, IPv6, and longest-prefix matches.</span>
+    <span className="docs-home-card-action">Open RadixIP quickstart →</span>
+  </a>
+</div>
 
-## Database connectors
+## Browse by product
 
-These connectors are experimental development projects. Review the status notice on each project page and rehearse with disposable data before adopting them.
+<div className="docs-home-grid">
+  <a className="docs-home-card" href="/docs/storefront-overview">
+    <span className="docs-home-card-kicker">Storage</span>
+    <strong>Storefront</strong>
+    <span>Object storage APIs, published packages, provider setup, transfers, and tier routing.</span>
+    <span className="docs-home-card-action">View Storage docs →</span>
+  </a>
+  <a className="docs-home-card" href="/docs/pgstream-overview">
+    <span className="docs-home-card-kicker">Experimental · Development</span>
+    <strong>Database connectors</strong>
+    <span>PostgreSQL, MongoDB, MySQL, and Cassandra backup and migration projects.</span>
+    <span className="docs-home-card-action">View connector docs →</span>
+  </a>
+  <a className="docs-home-card" href="/docs/backup-recovery">
+    <span className="docs-home-card-kicker">Reliability &amp; recovery</span>
+    <strong>Backup and recovery</strong>
+    <span>Understand the relay flow, restore boundaries, WAL tools, and recovery rehearsal.</span>
+    <span className="docs-home-card-action">View recovery docs →</span>
+  </a>
+  <a className="docs-home-card" href="/docs/radixip-overview">
+    <span className="docs-home-card-kicker">Networking</span>
+    <strong>RadixIP</strong>
+    <span>IP prefix lookup, request policy, rate limiting, framework bindings, and sidecars.</span>
+    <span className="docs-home-card-action">View RadixIP docs →</span>
+  </a>
+</div>
 
-- [PostgreSQL](/docs/pgstream-overview)
-- [MongoDB](/docs/mongo-stream)
-- [MySQL](/docs/mysql-stream)
-- [Cassandra](/docs/cassandra-stream)
+## Find the right guide
 
-## Reliability and recovery
+| If you need to… | Start with… |
+| --- | --- |
+| Complete a first working example | [Storefront quickstart](/docs/storefront-quickstart) or [RadixIP quickstart](/docs/radixip-quickstart) |
+| Configure or operate a product | [Provider guide](/docs/storefront-providers), [backup and recovery](/docs/backup-recovery), or [deployment guide](/docs/deployment-guide) |
+| Look up APIs, package installs, or configuration fields | [Storefront references](/docs/storefront-installation) or [RadixIP policy reference](/docs/radixip-policy) |
+| Understand design choices and system boundaries | [Storefront path schema](/docs/storefront-path-schema), [RadixIP architecture](/docs/radixip-architecture), or [recovery model](/docs/backup-recovery#transport) |
 
-The WAL libraries are also experimental and under active development; verify durability and recovery behavior in your own environment before production use.
-
-- [Sentinel IO](/docs/sentinel-io)
-- [Write-ahead log](/docs/wal)
-- [Backup recovery contract](/docs/backup-recovery)
-- [Fault Harness](/docs/fault-harness)
-
-## Open-source infrastructure primitive
-
-[RadixIP](/docs/radixip-overview) is an independently useful networking project maintained by Resplix. It provides IP prefix lookup and request policy tools for applications and gRPC sidecars. It complements the data infrastructure work and can be adopted on its own.
+> **Project status:** Database connectors and WAL libraries are experimental and under active development. Rehearse with disposable data and review each project’s supported operations before relying on it.

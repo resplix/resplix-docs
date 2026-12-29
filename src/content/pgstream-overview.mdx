@@ -37,3 +37,5 @@ make test-recovery
 ## Physical backup and WAL [#physical]
 
 Use backup-stream for base backup capture, backup-transfer for an existing archive, and wal-stream for physical WAL. Keep the source cluster identity, timeline, and LSN alongside the artifact. Verify the restored PostgreSQL instance before directing applications to it.
+
+> **Documentation TODO:** Add the tested PostgreSQL major-version matrix, required source-role permissions, replication-slot/WAL retention requirements, and the exact service images used by the local `make` targets.

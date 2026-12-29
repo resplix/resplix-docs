@@ -6,6 +6,8 @@
   "category": "storefront",
   "categoryLabel": "Storefront",
   "summary": "Configure an endpoint and credentials, then check the client capability flags.",
+  "badge": "Reference",
+  "badgeVariant": "info",
   "order": 43,
   "githubRepo": "https://github.com/resplix/storefront",
   "relatedPages": [
@@ -53,7 +55,11 @@ These are adapter flags in the pinned checkout. Cloud behavior depends on provid
 | Dropbox | Go yes | No / no | Go yes | No | No |
 | OneDrive | No / yes | No / no | Go yes / Rust no | No | No |
 
-The Go native GCS signed-URL helper sets a V4 expiration limit of seven days, but this checkout passes no signing identity or signer to the SDK. Treat that capability flag as unverified and use the interoperability path where it meets your needs. Rust consumer providers require the corresponding `drive`, `dropbox`, or `onedrive` feature. A Rust consumer provider can participate in fan-out through a streaming adapter even when its native multipart flag is off.
+Provider-specific caveats in the pinned source:
+
+- **Native GCS signed URLs (Go):** The helper sets a V4 expiration limit of seven days, but the checkout supplies no signing identity or signer to the SDK. Treat this capability flag as unverified; use the interoperability path when it meets your needs.
+- **Google Drive (Go):** Config validation reads `oauth_access_token`, while provider construction reads `access_token`. Supply both keys with the same token or construct the provider directly.
+- **Consumer providers (Rust):** Drive, Dropbox, and OneDrive require their matching Cargo feature. A consumer provider can participate in fan-out through a streaming adapter even when its native multipart flag is off.
 
 ## Multipart limits
 

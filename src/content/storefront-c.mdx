@@ -5,7 +5,9 @@
   "title": "Storefront: C ABI binding",
   "category": "storefront",
   "categoryLabel": "Storefront",
-  "summary": "Build or load the C ABI binding and use the operations it exposes.",
+  "summary": "Build and link the native C ABI, then manage client, byte-buffer, string, and error ownership.",
+  "badge": "Reference",
+  "badgeVariant": "info",
   "order": 48,
   "githubRepo": "https://github.com/resplix/storefront",
   "relatedPages": [
@@ -15,10 +17,98 @@
 }
 ---
 
-## Version and source
+## Release and build
 
-The [cabi-v1.0.0 GitHub release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) includes Linux static (`.a`) and shared (`.so`) libraries. Build from the checked-in [binding sources](https://github.com/resplix/storefront/tree/main/bindings/cabi) for other targets, and pair the header with a library from the same release or source revision.
+The [`cabi-v1.0.0` release](https://github.com/resplix/storefront/releases/tag/cabi-v1.0.0) is built on Ubuntu and includes Linux x86_64 `libstorefront_cabi.so` and `libstorefront_cabi.a` assets. The example below links the shared library. Build from the [C ABI source](https://github.com/resplix/storefront/tree/main/bindings/cabi) for Windows, macOS, or another target; use that target’s Rust linker toolchain.
 
-## Operations and setup
+From the Storefront repository root, build the library:
 
-Build the native library with `cargo build --release --manifest-path bindings/cabi/Cargo.toml`. Include `storefront.h` and link the matching library. Create an opaque handle with `sf_client_new` or `sf_client_new_with_params`. The ABI exposes upload, buffered download, delete, exists, presign, path generation and validation, and a compiled-provider bitmask via `sf_capabilities`. Release the client with `sf_client_free`, returned bytes with `sf_bytes_free`, owned strings with `sf_string_free`, and error handles with `sf_error_free`. Read error text before freeing its handle.
+```bash
+cargo build --release --manifest-path bindings/cabi/Cargo.toml
+```
+
+The default output directory is `target/release`. The header is `bindings/cabi/storefront.h`.
+
+## Compile and run a C example
+
+Save this as `storefront.c` in the Storefront repository root. The local provider writes beneath `./storefront-data`; no cloud credentials are needed.
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "storefront.h"
+
+static int report_error(const char *operation, struct SfError *error) {
+    const char *message = error ? sf_error_message(error) : "unknown error";
+    fprintf(stderr, "%s: %s\n", operation, message);
+    if (error) sf_error_free(error);
+    return 1;
+}
+
+int main(void) {
+    struct SfError *error = NULL;
+    struct SfClient *client = sf_client_new_with_params(
+        "local", "demo", "{\"base_path\":\"./storefront-data\"}",
+        NULL, NULL, NULL, &error);
+    if (!client) return report_error("create client", error);
+
+    const char *path = "demo-user/uploads/hello.txt";
+    const char payload[] = "hello";
+    if (sf_client_upload(client, path, (const uint8_t *)payload,
+                         sizeof(payload) - 1, &error) != 0) {
+        sf_client_free(client);
+        return report_error("upload", error);
+    }
+
+    uintptr_t length = 0;
+    uint8_t *downloaded = sf_client_download(client, path, &length, &error);
+    if (!downloaded) {
+        sf_client_free(client);
+        return report_error("download", error);
+    }
+    int matches = length == sizeof(payload) - 1 &&
+                  memcmp(downloaded, payload, sizeof(payload) - 1) == 0;
+    sf_bytes_free(downloaded, length);
+    if (!matches) {
+        fprintf(stderr, "downloaded bytes did not match\n");
+        sf_client_free(client);
+        return 1;
+    }
+
+    if (sf_client_delete(client, path, &error) != 0) {
+        sf_client_free(client);
+        return report_error("delete", error);
+    }
+    sf_client_free(client);
+    puts("uploaded and read back 5 bytes");
+    return 0;
+}
+```
+
+Compile with a C11 compiler and the shared library:
+
+```bash
+cc -std=c11 storefront.c -Ibindings/cabi -Ltarget/release \
+  -Wl,-rpath,"$PWD/target/release" -lstorefront_cabi -o storefront-example
+./storefront-example
+```
+
+Expected output:
+
+```text
+uploaded and read back 5 bytes
+```
+
+## Ownership and return values
+
+| Value | Contract |
+| --- | --- |
+| `SfClient *` | Opaque handle. Release with `sf_client_free`. |
+| `SfError *` | Read `sf_error_message` before releasing with `sf_error_free`. |
+| `uint8_t *` from download | Caller-owned bytes. Release with `sf_bytes_free(pointer, length)`. |
+| `char *` from path or presign helpers | Caller-owned string. Release with `sf_string_free`. |
+| Upload/delete result | `0` means success; nonzero means failure. |
+| `sf_client_exists` result | `1` exists, `0` missing, negative means error. |
+
+`sf_client_upload_multipart` takes `part_size_mb` in MiB and uploads a complete in-memory buffer. `sf_capabilities` returns a bitmask; use the `SF_CAP_*` constants in `storefront.h` to inspect providers compiled into the library. The ABI operations are synchronous from C and own an internal async runtime per client.

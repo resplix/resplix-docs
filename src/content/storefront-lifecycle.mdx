@@ -7,8 +7,8 @@
   "categoryLabel": "Storefront",
   "summary": "Automate tier transitions between Hot (Standard), Warm (Infrequent Access), and Cold (Archive/Glacier) storage tiers.",
   "readTime": "4 min read",
-  "badge": "Enterprise",
-  "badgeVariant": "warning",
+  "badge": "Guide",
+  "badgeVariant": "info",
   "githubRepo": "https://github.com/resplix/storefront",
   "license": "Apache-2.0",
   "relatedPages": [
@@ -24,7 +24,9 @@
 
 ## Object tiering [#tier-management]
 
-Inventory objects using `List` or `list` and inspect each candidate with `Stat` or `stat`. An application scheduler decides which objects meet an age, retention, or size policy. In the checked-out Rust client, `apply_policies` returns an unsupported-provider error. Invoke the lifecycle operations from application code.
+Inventory objects using `List` or `list` and inspect each candidate with `Stat` or `stat`. An application scheduler decides which objects meet an age, retention, or size policy. Invoke the lifecycle operations from application code.
+
+> **Current limit:** The checked-out Rust client’s `apply_policies` method returns an unsupported-provider error. Do not use it to schedule or execute automatic transitions.
 
 ## Native and managed transitions
 
