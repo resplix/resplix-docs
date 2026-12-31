@@ -25,12 +25,12 @@ Supply [the shared policy file](/docs/radixip-http#shared-policy). gRPC status h
 
 The Go engine is published at [`github.com/resplix/radixip/lib/go/engine` v0.1.1](https://pkg.go.dev/github.com/resplix/radixip/lib/go/engine). Add the gRPC interceptor module with `go get github.com/resplix/radixip/lib/go/adapters/grpc-interceptor@v0.1.1`.
 
-```go {"source": "radixip/grpc-server.go", "label": "grpc-server.go"}
+```go {"source": "radixip/go/grpc-server.go", "label": "grpc-server.go"}
 ```
 
 ## Tonic service layer
 
 Use the Rust adapter checkout with Tonic and `tonic-health` 0.11. This server exposes the standard gRPC health service. Use it as a wiring example for the generated application services.
 
-```rust {"source": "radixip/tonic.rs", "label": "tonic.rs"}
+```rust {"source": "radixip/rust/tonic.rs", "label": "tonic.rs"}
 ```

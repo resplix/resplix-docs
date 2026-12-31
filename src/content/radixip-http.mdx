@@ -35,35 +35,35 @@ Use one Go file at a time. The [Go engine page](/docs/radixip-go-engine) gives t
 
 Use `MiddlewareFromYAML` to wrap the mux. The terminal `NewFromYAML` handler has its own response path.
 
-```go {"source": "radixip/net-http.go", "label": "net-http.go"}
+```go {"source": "radixip/go/net-http.go", "label": "net-http.go"}
 ```
 
 ### Chi
 
 The adapter reuses the net/http middleware. Register it with `router.Use` before adding protected routes.
 
-```go {"source": "radixip/chi.go", "label": "chi.go"}
+```go {"source": "radixip/go/chi.go", "label": "chi.go"}
 ```
 
 ### Gin
 
 Register the returned `gin.HandlerFunc` with `router.Use`.
 
-```go {"source": "radixip/gin.go", "label": "gin.go"}
+```go {"source": "radixip/go/gin.go", "label": "gin.go"}
 ```
 
 ### Echo
 
 Register the returned `echo.MiddlewareFunc` with `router.Use`.
 
-```go {"source": "radixip/echo.go", "label": "echo.go"}
+```go {"source": "radixip/go/echo.go", "label": "echo.go"}
 ```
 
 ### Fiber
 
 Register the returned v2 handler with `router.Use`.
 
-```go {"source": "radixip/fiber.go", "label": "fiber.go"}
+```go {"source": "radixip/go/fiber.go", "label": "fiber.go"}
 ```
 
 ## Rust setup
@@ -74,21 +74,21 @@ Use the adapter and policy manifests from [the RadixIP checkout](https://github.
 
 This standalone service calls the layer directly and supplies the peer address as a request extension. Enable the `util` feature for Tower 0.5.
 
-```rust {"source": "radixip/tower.rs", "label": "tower.rs"}
+```rust {"source": "radixip/rust/tower.rs", "label": "tower.rs"}
 ```
 
 ### Axum
 
 Build the router with the Axum layer and expose `ConnectInfo<SocketAddr>` from the listener.
 
-```rust {"source": "radixip/axum.rs", "label": "axum.rs"}
+```rust {"source": "radixip/rust/axum.rs", "label": "axum.rs"}
 ```
 
 ### Actix Web
 
 Build a watcher once and share it across workers.
 
-```rust {"source": "radixip/actix.rs", "label": "actix.rs"}
+```rust {"source": "radixip/rust/actix.rs", "label": "actix.rs"}
 ```
 
 ## Python and Flask
@@ -99,7 +99,7 @@ Install the RadixIP Python package and Flask, then run `python flask.py`. This e
 python -m pip install radixip==1.3.1 Flask==3.1.3
 ```
 
-```python {"source": "radixip/flask.py", "label": "flask.py"}
+```python {"source": "radixip/python/flask.py", "label": "flask.py"}
 ```
 
 ## Python and Django
@@ -110,7 +110,7 @@ Install the RadixIP Python package and Django, then run `python django.py`. This
 python -m pip install radixip==1.3.1 Django==6.1.4
 ```
 
-```python {"source": "radixip/django.py", "label": "django.py"}
+```python {"source": "radixip/python/django.py", "label": "django.py"}
 ```
 
 ## Python and FastAPI
@@ -121,7 +121,7 @@ Install the RadixIP Python package and FastAPI with its standard server dependen
 python -m pip install radixip==1.3.1 "fastapi[standard]==0.170.5"
 ```
 
-```python {"source": "radixip/fastapi.py", "label": "fastapi.py"}
+```python {"source": "radixip/python/fastapi.py", "label": "fastapi.py"}
 ```
 
 ## Node and Express
@@ -132,7 +132,7 @@ Install the RadixIP Node package and Express, then run `node express.cjs`. This 
 npm install radixip@1.1.1 express@5.3.0
 ```
 
-```javascript {"source": "radixip/express.cjs", "label": "express.cjs"}
+```javascript {"source": "radixip/node/express.cjs", "label": "express.cjs"}
 ```
 
 ## Node and Fastify
@@ -143,7 +143,7 @@ Install the RadixIP Node package and Fastify, then run `node fastify.cjs`. This 
 npm install radixip@1.1.1 fastify@5.12.10
 ```
 
-```javascript {"source": "radixip/fastify.cjs", "label": "fastify.cjs"}
+```javascript {"source": "radixip/node/fastify.cjs", "label": "fastify.cjs"}
 ```
 
 ## TanStack Start
@@ -154,5 +154,5 @@ Install the RadixIP Node package and TanStack React Start in the application, th
 npm install radixip@1.1.1 @tanstack/react-start@1.170.3
 ```
 
-```typescript {"source": "radixip/tanstack.server.ts", "label": "tanstack.server.ts"}
+```typescript {"source": "radixip/node/tanstack.server.ts", "label": "tanstack.server.ts"}
 ```
